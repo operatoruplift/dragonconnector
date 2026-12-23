@@ -42,7 +42,7 @@ export default {
   render(state, params, ctx) {
     const profile = state.profile;
     return html`<section class="view">
-      ${head('You', 'Builder profile', 'Teammates see this when they look for people to build with. Matching uses your role, skills, tracks and goals.')}
+      ${head('You', 'Builder profile', `${SERVICES ? 'Teammates see this when they look for people to build with.' : 'This stays on your device.'} Matching uses your role, skills, tracks and goals.`)}
       <div class="card"><div class="person-head">${avatar(profile.name || 'You', { me: true, large: true })}<div class="stack" style="gap:4px"><h2>${profile.name || 'Your name'}</h2><p class="muted">${profile.role ? roleLabel(profile.role) : 'Add your role'}</p></div><span class="spacer"></span>${questTag(state, 'profile')}</div>
         ${profileComplete(profile) ? '' : html`<p class="muted">Complete your name, role, three skills, a track and what you are looking for to finish this quest.</p>`}</div>
       <form data-form="profile" novalidate class="card">
@@ -52,7 +52,7 @@ export default {
         <div class="form-actions"><button class="btn primary" type="submit">${icon('check')} Save profile</button><a class="btn ghost" href="#/team">Find teammates</a></div>
         <p class="small-print">${SERVICES
           ? `${syncNote(state, ctx)} People you message or team up with can see your profile; everyone else only if you show it.`
-          : 'Your profile stays on this device. Real builders will see profiles once accounts go live.'}</p>
+          : 'Your profile stays on this device. Nobody else can see it.'}</p>
       </form>
     </section>`;
   },

@@ -24,18 +24,18 @@ function authorOf(thread, item) {
   return thread.title;
 }
 
-function message(thread, item, now) {
+function message(thread, item, now, closed) {
   if (item.from === 'system') return html`<p class="msg system">${item.text}</p>`;
   const author = authorOf(thread, item);
-  const when = item.pending ? 'Sending…' : item.failed ? 'Not sent' : relativeTime(item.at, now);
+  const when = item.pending && !closed ? 'Sending…' : item.pending || item.failed ? 'Not sent' : relativeTime(item.at, now);
   return html`<div class="msg${item.from === 'me' ? ' me' : ''}${item.pending ? ' pending' : ''}${item.failed ? ' failed' : ''}"><span class="sr-only">${author}: </span><span class="text">${item.text}</span>
     ${item.links?.length ? html`<div class="row links">${item.links.map((link) => html`<a class="chip gold" href="#/${link.route}">${link.label}</a>`)}</div>` : ''}
     <span class="meta">${author} · ${when}</span>
-    ${item.failed ? html`<span class="retry"><span>${typeof item.failed === 'string' ? item.failed : 'It was not delivered.'}</span><button type="button" class="chip" data-action="retry" data-id="${item.id}">Retry</button></span>` : ''}</div>`;
+    ${item.failed && !closed ? html`<span class="retry"><span>${typeof item.failed === 'string' ? item.failed : 'It was not delivered.'}</span><button type="button" class="chip" data-action="retry" data-id="${item.id}">Retry</button></span>` : ''}</div>`;
 }
 
 function inboxNote(mode, ctx) {
-  if (mode === 'local') return 'Messages stay on this device. Live messaging between builders arrives when accounts go live.';
+  if (mode === 'local') return 'Messages stay on this device. Accounts are switched off, so nobody else receives them.';
   if (mode === 'device') return 'Messages stay on this device until you connect your details.';
   if (mode === 'offline') return 'You are offline. Messages you write are sent when you are back online.';
   if (mode === 'guest') return `${ctx.backend.problem() || 'Accounts are not available right now.'} Messages to sample profiles stay on this device.`;
@@ -51,7 +51,9 @@ export default {
       const threads = Object.values(state.threads).sort((a, b) => lastAt(b) - lastAt(a));
       const askOrganizers = canGoLive(mode) && !threads.some((thread) => thread.kind === 'organizers');
       return html`<section class="view">
-        ${head('Step 06 · Find your crew', 'Messages', 'Announcements from the organizers, your team chat, intros to builders and the Dragon Guide.')}
+        ${head('Step 06 · Find your crew', 'Messages', mode === 'local'
+          ? 'Announcements, the Dragon Guide and practice chats with sample profiles.'
+          : 'Announcements from the organizers, your team chat, intros to builders and the Dragon Guide.')}
         ${mode === 'device' ? connectCard() : ''}
         <ul class="threads">${threads.map((thread) => {
           const last = thread.messages.at(-1);
@@ -65,6 +67,7 @@ export default {
     }
     const thread = state.threads[params[0]];
     if (!thread) return html`<section class="view">${back('inbox', 'Messages')}<h1 tabindex="-1">Conversation not found</h1><p class="muted">It may have been deleted from this device.</p></section>`;
+    const closed = Boolean(thread.remote) && liveMode(state, ctx) === 'local'; // a chat from when accounts were on
     const sample = thread.kind === 'dm' && SAMPLE_PROFILES.some((profile) => profile.id === thread.with);
     const sentToSample = sample && thread.messages.some((item) => item.from === 'me');
     return html`<section class="view chat">
@@ -72,11 +75,11 @@ export default {
         <div class="row">${threadAvatar(state, thread)}<div class="stack" style="gap:0"><h1 tabindex="-1" style="font-size:1.4rem">${thread.title}</h1><span class="small-print">${thread.subtitle ?? ''}</span></div>${sample ? html`<span class="pill">Sample profile</span>` : ''}</div>
       </div>
       <div class="messages" id="messages" aria-live="polite">
-        ${thread.messages.map((item) => message(thread, item, now))}
+        ${thread.messages.map((item) => message(thread, item, now, closed))}
         ${sentToSample ? html`<p class="msg system">${thread.title} is a sample profile. Your message is saved on this device and will not be answered.</p>` : ''}
         ${thread.kind === 'guide' && thread.typing ? html`<p class="typing">Dragon Guide is typing…</p>` : ''}
       </div>
-      ${thread.readOnly ? html`<p class="small-print">Announcements are read-only.</p>` : html`<div class="stack" style="gap:8px">
+      ${thread.readOnly || closed ? html`<p class="small-print">${closed ? 'This conversation is from when accounts were on. It stays on this device, and replies are closed.' : 'Announcements are read-only.'}</p>` : html`<div class="stack" style="gap:8px">
         ${thread.kind === 'guide' ? html`<div class="quick-replies" aria-label="Suggested questions">${QUICK_QUESTIONS.map((question) => html`<button type="button" class="chip" data-action="ask" data-question="${question}">${question}</button>`)}</div>` : ''}
         <form class="composer" data-form="send" novalidate>
           <label class="sr-only" for="composer">Message ${thread.title}</label>

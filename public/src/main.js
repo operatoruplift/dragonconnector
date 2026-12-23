@@ -69,8 +69,8 @@ const TOUR = [
   { target: '[data-tour="level"]', title: 'Your level', text: 'Every quest you complete earns XP. Level up from Hatchling to Dragon.' },
   { target: '#topbar .xp-chip', title: 'XP at a glance', text: 'Your level and XP follow you everywhere. Tap here to see every quest.' },
   { target: '[data-tour="journey"]', title: 'Your journey', text: 'The steps from the waitlist to the demo, in order. The event was canceled, so its own steps are closed. The gold step is next.' },
-  { target: ['#sidebar a[href="#/team"]', '#tabbar a[href="#/team"]'], title: 'Find your crew', text: 'Teammates ranks builders whose skills complement yours and shows why.' },
-  { target: ['#sidebar a[href="#/inbox"]', '#tabbar a[href="#/inbox"]'], title: 'Messages', text: 'Talk to your team, read announcements and ask the Dragon Guide about the event.' },
+  { target: ['#sidebar a[href="#/team"]', '#tabbar a[href="#/team"]'], title: 'Find your crew', text: 'Teammates ranks sample builders by how well their skills complement yours, and shows why.' },
+  { target: ['#sidebar a[href="#/inbox"]', '#tabbar a[href="#/inbox"]'], title: 'Messages', text: 'Read announcements, try out an intro and ask the Dragon Guide about the event.' },
   { target: ['#sidebar .nav-group:nth-child(2)', '#tabbar a[href="#/more"]'], title: 'Everything else', text: 'The planned schedule, guides, docs, requirements, venue map, prizes and sponsor tiers.' },
   { target: '[data-tour="explore"]', title: 'Explore for XP', text: 'Every section has its own quest. Visiting it counts.' },
 ];
@@ -308,7 +308,7 @@ if (!store.get().welcomed) {
     <img src="brand/dragon-connector-logo-stacked.svg" alt="" width="636" height="444">
     <p class="eyebrow">${EVENT.edition} · ${EVENT.tagline}</p>
     <h2 id="welcome-title">Welcome, builder</h2>
-    <ul><li><strong>${EVENT.name} · ${EVENT.edition}, planned for ${EVENT.dateLabel} in Da Nang, was canceled.</strong> The app stays open to look around.</li><li>Every part of it is a quest that earns XP.</li><li>You can still find builders, message them and make a team.</li></ul>
+    <ul><li><strong>${EVENT.name} · ${EVENT.edition}, planned for ${EVENT.dateLabel} in Da Nang, was canceled.</strong> The app stays open to look around.</li><li>Every part of it is a quest that earns XP.</li><li>Accounts are switched off, so what you enter stays on this device and the builders are sample profiles.</li></ul>
     <div class="form-actions"><button type="button" class="btn primary" data-welcome="tour">Take the tour</button><button type="button" class="btn ghost" data-welcome="skip">Explore on my own</button></div>
   </div>`);
   document.body.append(welcome);

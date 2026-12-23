@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/readme/banner.png" alt="Dragon Connector, the participant app for Da Nang / 001, an installable PWA. Every step is a quest. The companion app for a two-day hackathon for mobile apps on Solana in Da Nang. The event was canceled. The app stays open to look around, online or off. 21 quests worth 1,400 XP, a QR check-in pass, live messages and teams, works offline, at dragonconnector.com/app. Status: event canceled. Beside the copy, three phones running the app: labelled sample profiles of teammates, the quest log at level 3 under the notice that the event has been canceled, and the Dragon Guide." width="100%">
+<img src="docs/readme/banner.png" alt="Dragon Connector, the participant app for Da Nang / 001, an installable PWA. Every step is a quest. The companion app for a two-day hackathon for mobile apps on Solana in Da Nang. The event was canceled. The app stays open to look around, online or off. 21 quests worth 1,400 XP, a QR check-in pass, teammate matching, works offline, at dragonconnector.com/app. Status: event canceled. Beside the copy, three phones running the app: labelled sample profiles of teammates, the quest log at level 3 under the notice that the event has been canceled, and the Dragon Guide." width="100%">
 
 <br><br>
 
@@ -13,9 +13,9 @@
 <a href="https://dragonconnector.com/app/"><img src="https://img.shields.io/website?url=https%3A%2F%2Fdragonconnector.com%2Fapp%2F&label=app&up_message=live&down_message=down&up_color=34d399&labelColor=0B0B0B&style=flat-square" alt="App status"></a>
 <img src="https://img.shields.io/badge/event-canceled-D4AF37?style=flat-square&labelColor=0B0B0B" alt="Event: canceled">
 <img src="https://img.shields.io/badge/PWA-installable%2C_works_offline-EBC76E?style=flat-square&labelColor=0B0B0B" alt="PWA: installable, works offline">
-<img src="https://img.shields.io/badge/backend-Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white&labelColor=0B0B0B" alt="Backend: Supabase">
+<img src="https://img.shields.io/badge/accounts-switched_off-6F6163?style=flat-square&labelColor=0B0B0B" alt="Accounts: switched off">
 <img src="https://img.shields.io/badge/build-none%2C_no_npm_dependencies-9A7624?style=flat-square&labelColor=0B0B0B" alt="No build step and no npm dependencies">
-<img src="https://img.shields.io/badge/tests-80_node%3Atest_%2B_SQL-339933?style=flat-square&logo=nodedotjs&logoColor=white&labelColor=0B0B0B" alt="80 node:test tests and SQL tests">
+<img src="https://img.shields.io/badge/tests-83_node%3Atest_%2B_SQL-339933?style=flat-square&logo=nodedotjs&logoColor=white&labelColor=0B0B0B" alt="83 node:test tests and SQL tests">
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-6F6163?style=flat-square&labelColor=0B0B0B" alt="License: MIT"></a>
 
 <h3>21 quests from Hatchling to Dragon. The event was canceled; the app stays open.</h3>
@@ -39,15 +39,17 @@
 
 <img src="docs/readme/screens.png" alt="Four phone screens of the app with a fictional builder, An Nguyen. 01, level up: the quest log at level 3, Builder, with 415 of 1,400 XP and the seven levels from Hatchling to Dragon, under the notice that Dragon Connector · Da Nang / 001 has been canceled. 02, find your crew: sample profiles of mobile developers with match scores of 98 and 92 and the reasons, each labelled as a sample profile. 03, ask the Guide: the Dragon Guide answers how XP works, with a link to the quests and suggested questions below. 04, carry your pass: a QR check-in pass with the code DC-7KQ4-M2XP, under the same notice." width="100%">
 
-<p align="center"><sub>Captured from a local build on 23 December 2026 with a fictional builder. Nothing was sent to the live project.</sub></p>
+<p align="center"><sub>Captured from a local build on 23 December 2026 with a fictional builder.</sub></p>
 
-**This is the participant app for Dragon Connector · Da Nang / 001, an installable, gamified web app that works offline. The event was canceled: the free two-day hackathon for mobile apps on Solana, planned for 12 and 13 December 2026 in Da Nang, Vietnam, did not take place.** The app stays open to look around, with a notice at the top of every screen, and its other quests still earn XP: building a profile, finding teammates, messaging, reading the guides and seeing what was planned. The event's own steps (the waitlist, registration, check-in and submission) are built, tested and closed; Preview mode opens the last three on one device. Live services run on Supabase: accounts, builder profiles, messages, teams, registration, submissions and check-in. The plan was for teams of up to 4 people with meals included, projects judged from public GitHub repositories, and every prize paid in VND or goods, never in crypto. Dragon Connector was an independent event; it was not run or endorsed by Solana Mobile. The app says so wherever it matters, and every form says where its data goes.
+**This is the participant app for Dragon Connector · Da Nang / 001, an installable, gamified web app that works offline. The event was canceled: the free two-day hackathon for mobile apps on Solana, planned for 12 and 13 December 2026 in Da Nang, Vietnam, did not take place.** The app stays open to look around, with a notice at the top of every screen, and its other quests still earn XP: building a profile, trying matches and intros with sample profiles, reading the guides and seeing what was planned. The event's own steps (the waitlist, registration, check-in and submission) are built, tested and closed; Preview mode opens the last three on one device. Accounts, messages between builders, live teams and the organizers' dashboard ran on a Supabase project until November 2026. It is no longer available, so they are switched off and everything a visitor enters stays on their device. Their code, migrations and tests are still here. The plan was for teams of up to 4 people with meals included, projects judged from public GitHub repositories, and every prize paid in VND or goods, never in crypto. Dragon Connector was an independent event; it was not run or endorsed by Solana Mobile. The app says so wherever it matters, and every form says where its data goes.
 
 Its facts match the event site at [dragonconnector.com](https://dragonconnector.com) (source: `operatoruplift/da-nang-hackathon-proposal`, a private repository) as of 4 November 2026, and it wears the event's identity, Dragon Connector Brand System v1.0, with the edition line **DA NANG / 001** and the tagline **BUILD. SHIP. CONNECT.** Built by Matt ([RVAClassic](https://x.com/rvaclassic), [Operator Uplift](https://operatoruplift.com)), the event's organizer, on 30 October 2026, and connected to Supabase on 31 October.
 
 <br>
 
 ## How it works
+
+This is how the app was built to run. The Supabase half is switched off, so today it runs on the device alone.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/flow-dark.png">
@@ -57,7 +59,7 @@ Its facts match the event site at [dragonconnector.com](https://dragonconnector.
 <table>
   <tr valign="top">
     <td width="33%"><b>XP cannot drift</b><br><sub>XP is never stored. It is always the sum of the quests completed, and a quest stays complete once earned. 21 quests worth 1,400 XP lead through seven levels, from Hatchling to Dragon, and ten badges.</sub></td>
-    <td width="33%"><b>Matches show their reasons</b><br><sub>Teammates ranks the builders who chose to show their profile by how well they complement you: different roles, shared tracks, new skills and matching goals. Every card lists the top reasons behind its score, and labelled sample profiles sit below the real builders.</sub></td>
+    <td width="33%"><b>Matches show their reasons</b><br><sub>Teammates ranks builders by how well they complement you: different roles, shared tracks, new skills and matching goals. Every card lists the top reasons behind its score. With accounts off, the builders are labelled sample profiles.</sub></td>
     <td width="33%"><b>A guide that cannot invent</b><br><sub>The Dragon Guide answers from the event data with keyword matching, so it can only repeat what the app already knows, caveats included. Five suggested questions start the conversation.</sub></td>
   </tr>
 </table>
@@ -87,12 +89,12 @@ Home shows the journey as a path, with the next step in gold. Each step is a que
   </tr>
   <tr valign="top">
     <td><b>4. Teammates and co-founders</b></td>
-    <td>Real builders who chose to show their profile, ranked by how well they complement you, with the reasons. Filters, search, intros, live teams and invitations.</td>
+    <td>Builders ranked by how well they complement you, with the reasons. Filters, search, intros, teams and invitations. With accounts off, they are sample profiles.</td>
     <td>+100</td>
   </tr>
   <tr valign="top">
     <td><b>5. Messages</b></td>
-    <td>Organizer announcements, live direct messages, team chat, a private channel to the organizers, and the Dragon Guide. The Guide answers questions from the event data and keeps the caveats.</td>
+    <td>Announcements, practice chats with sample profiles, and the Dragon Guide, which answers questions from the event data and keeps the caveats. Direct messages, live team chat and the private channel to the organizers need accounts.</td>
     <td>+75</td>
   </tr>
   <tr valign="top">
@@ -104,7 +106,7 @@ Home shows the journey as a path, with the next step in gold. Each step is a que
 
 Registering also counts for the waitlist quest, so builders who arrive after registration opens are not a quest short. The other 14 quests reward the rest of the app, such as building your profile, asking the Guide a question or reading every guide. **Explore** holds guides, docs (a summary of the official rules, the code of conduct, privacy and the FAQ), the sponsor tiers, the two-day schedule with saved sessions, quests and personal tasks, the requirements checklist, an illustrative venue map, and the prize categories with the judging rubric. **More** also links the [@dragonconnector](https://x.com/dragonconnector) accounts on Instagram, TikTok, Facebook and X.
 
-<p align="center"><sub>Static HTML · CSS · JavaScript modules with no framework and no build step · Supabase (Postgres with row-level security, anonymous sign-ins, realtime) through supabase-js 2.118.0, vendored · local storage · service worker and web app manifest · qrcode-generator 2.0.4, vendored · Oxanium, Space Grotesk and IBM Plex Mono, self-hosted, the last two with Vietnamese subsets · node:test · Vercel</sub></p>
+<p align="center"><sub>Static HTML · CSS · JavaScript modules with no framework and no build step · Supabase (Postgres with row-level security, anonymous sign-ins, realtime) through supabase-js 2.118.0, vendored and switched off · local storage · service worker and web app manifest · qrcode-generator 2.0.4, vendored · Oxanium, Space Grotesk and IBM Plex Mono, self-hosted, the last two with Vietnamese subsets · node:test · Vercel</sub></p>
 
 <br>
 
@@ -117,15 +119,15 @@ Registering also counts for the waitlist quest, so builders who arrive after reg
   </tr>
   <tr valign="top">
     <td><b>Plain about data</b></td>
-    <td>Builders get an anonymous account (no password, no login email) the first time they save something, message someone or open Teammates. Browsing creates nothing. What they enter is also kept on the device, so the app works offline and syncs later. Each form says where its data goes, and the privacy doc lists who can see what. <b>Delete my data</b> in Settings removes the server copy, deletes the anonymous account itself and clears the device.</td>
+    <td>Accounts are off, so what people enter stays on their device, and every screen that takes details says so. The privacy doc also says what became of anything sent while accounts were on. <b>Reset the app</b> in Settings clears the device.</td>
   </tr>
   <tr valign="top">
     <td><b>Consent for older data</b></td>
-    <td>Details saved before accounts were connected were promised to stay on the device. They stay there until the builder chooses <b>Connect my details</b>.</td>
+    <td>With accounts on, details saved before they were connected stay on the device until the builder chooses <b>Connect my details</b>.</td>
   </tr>
   <tr valign="top">
     <td><b>Profiles hidden by default</b></td>
-    <td>Other builders see a profile only if its owner ticks "Show my profile to other builders", or once they message each other or join the same team.</td>
+    <td>With accounts on, other builders see a profile only if its owner ticks "Show my profile to other builders", or once they message each other or join the same team.</td>
   </tr>
   <tr valign="top">
     <td><b>Preview mode</b></td>
@@ -133,7 +135,7 @@ Registering also counts for the waitlist quest, so builders who arrive after reg
   </tr>
   <tr valign="top">
     <td><b>Sample profiles</b></td>
-    <td>Twelve fictional profiles stay below the real builders, each labelled "Sample profile", so matching can be tried before many people have joined. Messages and invitations to them stay on the device and are not answered.</td>
+    <td>Twelve fictional profiles, each labelled "Sample profile", so matching can be tried without real builders. Messages and invitations to them stay on the device and are not answered.</td>
   </tr>
   <tr valign="top">
     <td><b>No sponsors, no prospects</b></td>
@@ -166,13 +168,13 @@ The tests enforce these rules: no prospect names, no "apply now", no screen that
     <td width="22%"><a href="#deploy">Deploy</a></td>
   </tr>
   <tr valign="top">
-    <td align="center"><img src="https://img.shields.io/badge/LIVE-34d399?style=for-the-badge" alt="Live"></td>
-    <td>The live services: anonymous accounts, builder profiles, messages, teams, registration, submissions and check-in, in the Supabase project <code>ondistgfpmodesjrharp</code>, hosted in the United States (Ohio), behind row-level security. Accounts need anonymous sign-ins switched on in the Supabase dashboard. Until they are, the app says "Accounts are not switched on yet" and everything stays on the device.</td>
+    <td align="center"><img src="https://img.shields.io/badge/OFF-6F6163?style=for-the-badge" alt="Off"></td>
+    <td>Accounts, messages between builders, live teams, registration, submissions and check-in. They ran on a Supabase project until November 2026, which is no longer available. The app says accounts are switched off and keeps everything on the device.</td>
     <td><a href="#live-services">Live services</a></td>
   </tr>
   <tr valign="top">
-    <td align="center"><img src="https://img.shields.io/badge/LIVE-34d399?style=for-the-badge" alt="Live"></td>
-    <td>HQ, the private dashboard for organizers, judges and check-in crew, at <a href="https://dragonconnector.com/app/hq/">dragonconnector.com/app/hq</a>. Staff sign in with personal access codes; organizers create them in HQ.</td>
+    <td align="center"><img src="https://img.shields.io/badge/OFF-6F6163?style=for-the-badge" alt="Off"></td>
+    <td>HQ, the private dashboard for organizers, judges and check-in crew, at <a href="https://dragonconnector.com/app/hq/">dragonconnector.com/app/hq</a>. It needs the same database, so it says it is closed.</td>
     <td><a href="#hq-run-the-event">HQ</a></td>
   </tr>
   <tr valign="top">
@@ -194,12 +196,12 @@ The tests enforce these rules: no prospect names, no "apply now", no screen that
 <table>
   <tr valign="top">
     <td width="33%"><b>Prerequisites</b><br><sub>Node 20 or newer for the tests, and Python 3 for <code>npm start</code> (or any static file server pointed at <code>public/</code>). There are no dependencies to install.</sub></td>
-    <td width="33%"><b>Read first</b><br><sub><a href="#honest-by-design">Honest by design</a> before changing any wording, and <a href="#live-services">Live services</a> before touching data: a local copy talks to the live project.</sub></td>
-    <td width="33%"><b>What the checks prove</b><br><sub>80 <code>node:test</code> cases: the quest engine, matching, validation, the Guide and escaping, the event's schedule, tiers and prize policy, every link and screen, the PWA files, the live services against an in-memory Supabase, and HQ. <code>npm run test:db</code> runs the migrations and HQ's SQL tests on a throwaway PostgreSQL.</sub></td>
+    <td width="33%"><b>Read first</b><br><sub><a href="#honest-by-design">Honest by design</a> before changing any wording, and <a href="#live-services">Live services</a> before switching accounts back on.</sub></td>
+    <td width="33%"><b>What the checks prove</b><br><sub>83 <code>node:test</code> cases: the quest engine, matching, validation, the Guide and escaping, the event's schedule, tiers and prize policy, every link and screen, the PWA files, the app with accounts off, the live services against an in-memory Supabase, and HQ. <code>npm run test:db</code> runs the migrations and HQ's SQL tests on a throwaway PostgreSQL.</sub></td>
   </tr>
 </table>
 
-> **A local copy uses real data.** The app talks to the live Supabase project from any address. Saving something, messaging someone or opening Teammates on `localhost` creates a real anonymous account, and what you save lands in the real tables, so test with care and clear up with **Delete my data** in Settings.
+> **A local copy sends nothing.** With accounts off, the app talks to no database from any address, so what you enter stays in that browser.
 
 ### 1. Serve the app
 
@@ -207,7 +209,7 @@ The tests enforce these rules: no prospect names, no "apply now", no screen that
 npm start   # Python serves public/ at http://127.0.0.1:8428
 ```
 
-It is a static site with no build step and no dependencies, so after `npm start` you open http://127.0.0.1:8428, and HQ at http://127.0.0.1:8428/hq/ (it talks to the live project too). Any static file server pointed at `public/` works. The service worker needs `localhost` or HTTPS. To try the closed steps, open Settings and turn on Preview mode; the check-in code is then `DRAGON-001`.
+It is a static site with no build step and no dependencies, so after `npm start` you open http://127.0.0.1:8428, and HQ at http://127.0.0.1:8428/hq/ (it says it is closed while there is no database behind it). Any static file server pointed at `public/` works. The service worker needs `localhost` or HTTPS. To try the closed steps, open Settings and turn on Preview mode; the check-in code is then `DRAGON-001`.
 
 ### 2. Run the tests
 
@@ -220,15 +222,16 @@ The tests cover the quest engine, the store, matching, validation, the Dragon Gu
 - the schedule is two days, Saturday 12 and Sunday 13 December 2026, daytime only, with 795 build minutes, code freeze at 16:00 on Sunday, submissions closing at 16:30 and demos at 16:45, and the sponsor tiers and prize policy match the event site;
 - the event is independent: no "Solana Mobile" track, no fast-track prize and no crypto payouts, and teams stop at 4;
 - no screen invites anyone to the canceled event or treats it as still to come, its own steps stay closed on any day, and the app takes no waitlist entries;
+- with accounts off, no screen promises them, the app holds no database address or key, and builders who used them can still clear their team and waitlist entry;
 - every in-app link leads somewhere, and the PWA manifest and icons are valid;
 - every screen renders for a new and a busy builder, in every connection state, without turning anything another builder wrote into markup.
 
-The live services are tested against an in-memory Supabase ([`tests/fake-supabase.mjs`](tests/fake-supabase.mjs)): accounts, syncing, offline and reconnecting, messages, teams, check-in and deleting data. Static checks make sure every table has row-level security, every function pins its search path, every HQ function checks its session first, and every table, column, function and argument the app and HQ use exists in [`supabase/migrations`](supabase/migrations). The app ships only the public anon key, and the security policy allows only this project. HQ's own tests ([`tests/hq.test.mjs`](tests/hq.test.mjs)) cover its numbers, the leaderboard, CSV exports, the score sheet and every page for each role.
+The live services are tested against an in-memory Supabase ([`tests/fake-supabase.mjs`](tests/fake-supabase.mjs)): accounts, syncing, offline and reconnecting, messages, teams, check-in and deleting data. Static checks make sure every table has row-level security, every function pins its search path, every HQ function checks its session first, and every table, column, function and argument the app and HQ use exists in [`supabase/migrations`](supabase/migrations). With a project set, the app ships only its public anon key and the security policy allows only that project; with none, it allows only the app itself. HQ's own tests ([`tests/hq.test.mjs`](tests/hq.test.mjs)) cover its numbers, the leaderboard, CSV exports, the score sheet and every page for each role.
 
 ### 3. Test the database
 
 ```bash
-npm run test:db   # needs PostgreSQL 15 or newer installed locally; never touches the live project
+npm run test:db   # needs PostgreSQL 15 or newer installed locally; never touches a live project
 ```
 
 [`scripts/test-database.sh`](scripts/test-database.sh) starts a throwaway PostgreSQL, adds a stand-in for the parts of Supabase the migrations use ([`supabase/tests/supabase.sql`](supabase/tests/supabase.sql)), applies every migration in order and runs [`supabase/tests/hq.test.sql`](supabase/tests/hq.test.sql): signing in, sessions ending, what each role can and cannot reach, scoring, the check-in desk, replies, announcements, switches, crew codes, and that builders gain nothing.
@@ -257,7 +260,12 @@ Some tests pin today's state on purpose: `EVENT.canceled` is `true`, the fallbac
 
 ## Live services
 
-The project is `ondistgfpmodesjrharp` (https://ondistgfpmodesjrharp.supabase.co), hosted in the United States (Ohio). `INTEGRATIONS.supabase` in [`public/src/data/event.js`](public/src/data/event.js) holds its URL and anon key. The anon key is public by design: row-level security decides what it can reach. Never put a service_role or secret key in the app; a test fails if one appears. To use another project, change `INTEGRATIONS.supabase` and the `connect-src` of the security policy in [`vercel.json`](vercel.json) together (the tests require both to name the same project), then apply the migrations there.
+**Switched off.** Accounts, messages between builders, live teams and HQ ran on a Supabase project, hosted in the United States (Ohio), until November 2026. It is no longer available, so `INTEGRATIONS.supabase` in [`public/src/data/event.js`](public/src/data/event.js) is `null` and everything stays on the device. To switch them back on:
+
+1. Create a Supabase project and apply every file in [`supabase/migrations`](supabase/migrations), in order.
+2. Set `INTEGRATIONS.supabase` to its `{ url, anonKey, region }`. The anon key is public by design: row-level security decides what it can reach. Never put a service_role or secret key in the app; a test fails if one appears.
+3. Add its address to `connect-src` in [`vercel.json`](vercel.json), as `https://<project>.supabase.co wss://<project>.supabase.co`. The tests require both to name the same project.
+4. Change the settings below, create the first organizer (see [HQ](#hq-run-the-event)), and update the wording that says accounts are off: `git grep -n "switched off" public`.
 
 Builders use anonymous accounts, so an account is a browser: there is no password, and clearing the browser's data loses access to it. The device keeps the source of truth for what a builder types (profile, registration, submission and waitlist entry) and syncs a copy. The server is the source of truth for check-in, conversations and teams, and it holds teams to 4 people, counting pending invitations. The client library ([`public/src/vendor/supabase.js`](public/src/vendor/supabase.js), supabase-js 2.118.0) loads after the first render, so the app never waits for it.
 
@@ -269,7 +277,7 @@ Builders use anonymous accounts, so an account is a browser: there is no passwor
 
 ## HQ: run the event
 
-HQ is the private dashboard at [dragonconnector.com/app/hq](https://dragonconnector.com/app/hq/), in [`public/hq/`](public/hq). It has no Supabase account of its own. Each staff member signs in with a personal access code, and every `hq_` function in [`supabase/migrations/20261105114515_hq.sql`](supabase/migrations/20261105114515_hq.sql) checks the session and the role before it reads or changes anything. Codes and session tokens are kept only as SHA-256 hashes; a session lasts 14 days from its last use, and a new code or revoking someone ends their sessions.
+HQ is the private dashboard at [dragonconnector.com/app/hq](https://dragonconnector.com/app/hq/), in [`public/hq/`](public/hq). It needs the database, so for now it says it is closed. This is how it works with one behind it. It has no Supabase account of its own. Each staff member signs in with a personal access code, and every `hq_` function in [`supabase/migrations/20261105114515_hq.sql`](supabase/migrations/20261105114515_hq.sql) checks the session and the role before it reads or changes anything. Codes and session tokens are kept only as SHA-256 hashes; a session lasts 14 days from its last use, and a new code or revoking someone ends their sessions.
 
 | Role | What HQ shows them |
 |---|---|
@@ -321,7 +329,7 @@ The Table Editor and the SQL editor bypass row-level security, so organizers can
 
 Add a new file to [`supabase/migrations/`](supabase/migrations); never edit one that has been applied. Run `npm run test:db`, apply it to the project, then run `npm test`. The database tests check that every table has row-level security and that every table, column, function and argument the app uses exists.
 
-The file names match the versions in the project's migration history. That history also lists six unnamed migrations from September 2025, from an earlier prototype in the same project. The first migration here removes what they created.
+The first migration also removes what an earlier prototype left in the old project. On a new project it finds nothing to remove.
 
 <br>
 
