@@ -98,7 +98,8 @@ export function createStore({ storage = null, now = () => Date.now(), onEvent = 
     },
     reset() {
       state = initialState(now());
-      try { storage?.removeItem(STORAGE_KEY); } catch { /* nothing to clear */ }
+      // The second key is the sign-in this browser kept while accounts were on.
+      try { for (const key of [STORAGE_KEY, 'dragonconnector:auth']) storage?.removeItem(key); } catch { /* nothing to clear */ }
       listeners.forEach((listener) => listener(state));
     },
   };

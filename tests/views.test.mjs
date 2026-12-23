@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { initialState } from '../public/src/lib/store.js';
+import { createStore, initialState, STORAGE_KEY } from '../public/src/lib/store.js';
 import { applyProgress } from '../public/src/lib/game.js';
 import { checkInOpen, submissionsOpen } from '../public/src/lib/gates.js';
 import { seedThreads } from '../public/src/data/threads.js';
@@ -114,7 +114,9 @@ test('the waitlist takes no new names, and anyone on it can still see and delete
   assert.match(mine, /a@b\.co/);
   assert.match(mine, /was not sent to the organizers/);
   assert.match(mine, /data-action="leave"/);
-  assert.match(page({ ...busy(), waitlist: { ...busy().waitlist, sent: true } }), /The organizers have this entry\./);
+  const sent = { ...busy(), waitlist: { ...busy().waitlist, sent: true } };
+  assert.match(String(views.waitlist.render(sent, [], live(after))), /The organizers have this entry\./);
+  assert.match(page(sent), /Accounts are now switched off, so deleting it here removes it from this device only/);
   let saved = 0;
   await views.waitlist.forms.join({}, null, { store: { update: () => { saved += 1; } } });
   assert.equal(saved, 0, 'an old form cannot add a name either');
@@ -260,6 +262,38 @@ test('real builders are listed apart from the labelled samples, with their invit
   assert.doesNotMatch(guest, /Builders on Dragon Connector/);
   assert.match(guest, /Accounts are not switched on yet/);
   assert.match(String(views.inbox.render(connected(), [], live(before))), /delivered live/);
+});
+
+test('with accounts off, no screen promises them or offers a button that needs them', () => {
+  const dead = /accounts go live|back online|real builders appear|delivered live|sending…|message the organizers|connect (my|your) details|so other(s| builders) can find you|(can|you can) (still )?(message|find) (them|builders|teammates)|data-action="(retry|respond|ask-organizers|connect-details|send)"/i;
+  for (const state of [fresh(), busy(), connected()]) {
+    for (const [name, ...params] of livePages) assert.doesNotMatch(String(views[name].render(state, params, ctx(after))), dead, `${name}/${params.join('/')}`);
+  }
+  const chat = String(views.inbox.render(connected(), ['c-conv-1'], ctx(after)));
+  assert.doesNotMatch(chat, /data-form="send"/, 'nobody can write into a chat that no longer reaches anyone');
+  assert.match(chat, /replies are closed/);
+  assert.equal((chat.match(/Not sent</g) ?? []).length, 2, 'a message that never left says so');
+});
+
+test('with accounts off, builders who used them can still clear their team and waitlist entry', async () => {
+  const saved = { [STORAGE_KEY]: JSON.stringify({ ...connected(), waitlist: { ...busy().waitlist, sent: true, linked: true } }), 'dragonconnector:auth': '{}' };
+  const storage = { getItem: (key) => saved[key] ?? null, setItem: (key, value) => { saved[key] = value; }, removeItem: (key) => { delete saved[key]; } };
+  const store = createStore({ storage, now: () => after });
+  const refuse = async () => ({ error: 'Accounts are not available right now.' });
+  const app = { ...ctx(after), store, rerender() {}, toast() {}, backend: { configured: false, status: () => 'local', problem: () => '', leaveTeam: refuse, leaveWaitlist: refuse } };
+  globalThis.confirm = () => true;
+  try {
+    await views.team.actions['leave-team']({}, null, app);
+    await views.waitlist.actions.leave({}, null, app);
+  } finally {
+    delete globalThis.confirm;
+  }
+  assert.equal(store.get().team, null);
+  assert.equal(store.get().threads['c-conv-1'], undefined, 'the team chat goes with the team');
+  assert.ok(store.get().threads['c-conv-2'], 'other conversations stay');
+  assert.equal(store.get().waitlist, null);
+  store.reset();
+  assert.deepEqual(saved, {}, 'resetting the app also clears the old sign-in');
 });
 
 test('details saved before accounts existed are offered for connection, not sent', () => {

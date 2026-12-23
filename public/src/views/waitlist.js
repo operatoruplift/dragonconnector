@@ -19,7 +19,7 @@ function entryStatus(state, ctx) {
 }
 
 /** The event was canceled: the list takes no new names, and anyone on it can still see and delete their entry. */
-function closed(state) {
+function closed(state, ctx) {
   const entry = state.waitlist;
   const intro = head('Step 01 · Get in', 'Waitlist', `${EVENT.name} · ${EVENT.edition} was canceled, so the waitlist is closed.`);
   if (!entry) {
@@ -37,7 +37,9 @@ function closed(state) {
       <div class="card-head"><p class="eyebrow">Your entry</p>${questTag(state, 'waitlist')}</div>
       <h2>${entry.name}</h2>
       ${details(entry)}
-      <p class="muted">${entry.sent ? 'The organizers have this entry.' : 'This entry is saved on this device and was not sent to the organizers.'} The event was canceled, so you can delete it.</p>
+      <p class="muted">${entry.sent && liveMode(state, ctx) === 'local'
+        ? 'You sent this entry to the organizers while accounts were on. Accounts are now switched off, so deleting it here removes it from this device only. To ask about the organizers\' copy, contact the organizer.'
+        : `${entry.sent ? 'The organizers have this entry.' : 'This entry is saved on this device and was not sent to the organizers.'} The event was canceled, so you can delete it.`}</p>
       <div class="form-actions"><button type="button" class="btn primary" data-action="leave">${icon('trash')} Delete my entry</button><a class="btn" href="${EVENT.contactUrl}" target="_blank" rel="noopener noreferrer">Contact the organizer ${icon('external')}</a></div>
     </div>
   </section>`;
@@ -63,7 +65,7 @@ export default {
   title: () => 'Waitlist',
   live: false,
   render(state, params, ctx) {
-    if (EVENT.canceled) return closed(state);
+    if (EVENT.canceled) return closed(state, ctx);
     const entry = state.waitlist;
     const editing = params[0] === 'edit';
     const open = officialRegistrationOpen(state);
@@ -144,7 +146,7 @@ export default {
     },
     async leave(button, event, ctx) {
       const entry = ctx.store.get().waitlist;
-      const sent = Boolean(entry?.sent && ctx.backend);
+      const sent = Boolean(entry?.sent && ctx.backend && liveMode(ctx.store.get(), ctx) !== 'local');
       if (!confirm(sent ? 'Delete your waitlist entry? It is removed from this device and from the organizers\' list.' : 'Delete your waitlist entry from this device?')) return;
       if (sent) {
         const result = await ctx.backend.leaveWaitlist();

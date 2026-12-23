@@ -86,9 +86,9 @@ function teamCard(state, ctx) {
     return html`<div class="card accent">
       <div class="card-head"><div class="stack" style="gap:2px"><p class="eyebrow">Your team · ${trackTitle(team.track)}</p><h2>${team.name}</h2></div>${questTag(state, 'team')}</div>
       <div class="stack" style="gap:8px">${team.members.map((member) => html`<div class="row">${avatar(member.name, { me: member.me })}<span>${member.name}${member.me ? html` <span class="muted">(you)</span>` : ''}</span>${member.status === 'invited' ? html`<span class="pill">Invited</span>` : ''}</div>`)}</div>
-      <p class="small-print">${team.owner ? 'Invite builders below to fill your open roles. They accept from their own Teammates page.' : 'You are a member of this team.'}</p>
+      <p class="small-print">${liveMode(state, ctx) === 'local' ? 'Accounts are switched off, so this is your team as it was. It stays on this device.' : team.owner ? 'Invite builders below to fill your open roles. They accept from their own Teammates page.' : 'You are a member of this team.'}</p>
       ${roles}
-      <div class="row"><a class="btn small" href="#/inbox/${team.threadId}">${icon('inbox')} Team chat</a><button type="button" class="btn small ghost" data-action="leave-team">${team.owner ? 'Disband team' : 'Leave team'}</button></div>
+      <div class="row"><a class="btn small" href="#/inbox/${team.threadId}">${icon('inbox')} Team chat</a><button type="button" class="btn small ghost" data-action="leave-team">${liveMode(state, ctx) === 'local' ? 'Remove team' : team.owner ? 'Disband team' : 'Leave team'}</button></div>
     </div>`;
   }
   const invited = (team.invites ?? []).map(sampleById).filter(Boolean);
@@ -119,7 +119,7 @@ function invitationsCard(state) {
 
 function liveNotice(state, ctx, mode) {
   const samples = 'The sample profiles below are fictional, for trying out matching, intros and invites.';
-  if (mode === 'local') return html`<p class="notice quiet"><strong>Sample profiles.</strong> Real builders appear when accounts go live. Until then, these fictional profiles let you try matching, intros and team invites; nothing leaves this device.</p>`;
+  if (mode === 'local') return html`<p class="notice quiet"><strong>Sample profiles.</strong> Accounts are switched off, so there are no real builders here. These fictional profiles let you try matching, intros and team invites, and nothing leaves this device.</p>`;
   if (mode === 'device') return connectCard();
   if (mode === 'offline') return html`<p class="notice quiet"><strong>You are offline.</strong> Real builders appear when you are back online. ${samples}</p>`;
   if (mode === 'guest') return html`<p class="notice quiet"><strong>${ctx.backend.problem() || 'Accounts are not available right now.'}</strong> Real builders appear once accounts are available. ${samples}</p>`;
@@ -151,7 +151,7 @@ export default {
       ${head('Step 05 · Find your crew', 'Find teammates', 'Builders ranked by how well they complement you: different roles, shared tracks, new skills and matching goals.')}
       ${liveNotice(state, ctx, mode)}
       ${profileComplete(state.profile) ? '' : html`<div class="card"><div class="card-head"><h2>Sharpen your matches</h2>${questTag(state, 'profile')}</div><p class="muted">Matching works best with your role, skills, tracks and goals.</p><div class="row"><a class="btn primary small" href="#/profile">Complete your profile ${icon('arrow')}</a></div></div>`}
-      ${invitationsCard(state)}
+      ${mode === 'local' ? '' : invitationsCard(state)}
       ${teamCard(state, ctx)}
       <div class="card filters" role="search">
         <div class="field"><label for="f-search">Search names, skills and bios</label><input class="input" id="f-search" type="search" value="${filters.query}" data-input="search" placeholder="Rust, Figma, pitching…"></div>
@@ -251,7 +251,7 @@ export default {
     async 'leave-team'(button, event, ctx) {
       const team = ctx.store.get().team;
       if (!team) return;
-      if (team.remote) {
+      if (team.remote && liveMode(ctx.store.get(), ctx) !== 'local') {
         if (!confirm(team.owner ? 'Disband your team? Everyone leaves, and the team chat is deleted for everyone.' : 'Leave the team? You will lose access to the team chat.')) return;
         button.disabled = true;
         const result = await ctx.backend.leaveTeam();
@@ -261,8 +261,8 @@ export default {
         }
         return;
       }
-      if (!confirm('Disband your team? Your team chat will be deleted from this device.')) return;
-      ctx.store.update((draft) => { draft.team = null; delete draft.threads.team; });
+      if (!confirm(`${team.remote ? 'Remove' : 'Disband'} your team? Your team chat will be deleted from this device.`)) return;
+      ctx.store.update((draft) => { draft.team = null; delete draft.threads[team.threadId ?? 'team']; });
     },
   },
   forms: {

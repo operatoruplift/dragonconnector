@@ -48,6 +48,8 @@ function loadSupabase() {
   });
 }
 
+// Without an event database there is nothing to sign in to, so HQ says it is closed.
+const OPEN = Boolean(INTEGRATIONS.supabase);
 const api = createApi({ config: INTEGRATIONS.supabase, loadClient: loadSupabase, storage: safeStorage() });
 
 const state = {
@@ -57,7 +59,7 @@ const state = {
   loadedAt: 0,
   problem: '',
   accountsOn: null,
-  starting: api.hasSession(),
+  starting: OPEN && api.hasSession(),
   signInError: '',
   ui: {
     peopleFilter: 'all', peopleQuery: '', peopleTrack: '', projectFilter: 'submitted', revealed: null,
@@ -177,6 +179,16 @@ function signInScreen() {
   </section>`;
 }
 
+function closedScreen() {
+  return html`<section class="signin">
+    <img src="../brand/dragon-connector-logo-stacked.svg" alt="Dragon Connector" width="636" height="444">
+    <div class="stack"><p class="eyebrow">Dragon Connector HQ</p><h1 tabindex="-1">HQ is closed</h1>
+      <p class="lede">The event was canceled and its database is switched off, so there is nothing to sign in to. Access codes and pass links no longer work.</p></div>
+    <a class="btn primary block" href="../">Open the app</a>
+    <p class="small-print">Questions? <a href="${EVENT.contactUrl}">Contact the organizer</a>.</p>
+  </section>`;
+}
+
 function renderShell(current) {
   const role = state.staff.role;
   const unread = state.event ? stats(state.event).waiting : 0;
@@ -200,6 +212,11 @@ function render({ force = false } = {}) {
     document.getElementById('topbar').innerHTML = '';
     document.getElementById('sidebar').innerHTML = '';
     delete document.body.dataset.role;
+    if (!OPEN) {
+      root.innerHTML = String(closedScreen());
+      document.title = 'Closed · Dragon Connector HQ';
+      return;
+    }
     if (state.starting) { root.innerHTML = '<p class="muted">Signing in…</p>'; return; }
     if (shown.path === 'sign-in' && !force) return;
     root.innerHTML = String(signInScreen());

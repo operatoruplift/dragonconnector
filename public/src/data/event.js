@@ -53,14 +53,11 @@ export const GATES = {
 // Live services. Without supabase, the app keeps everything on the device and says so.
 export const INTEGRATIONS = {
   registrationUrl: null, // an external registration page, if registration moves elsewhere
-  // The Supabase project behind accounts, the waitlist, messages, teams, submissions and check-in.
-  // The anon key is public by design: row-level security (supabase/migrations) decides what it
-  // can reach. Never put a service_role or secret key here.
-  supabase: {
-    url: 'https://ondistgfpmodesjrharp.supabase.co',
-    anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9uZGlzdGdmcG1vZGVzanJoYXJwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTcyNTIxNDEsImV4cCI6MjA3MjgyODE0MX0.QY_Bok1Uyb1y1QPANEOLmRT_GclQciajia8Hw7MQxuM',
-    region: 'the United States (Ohio)',
-  },
+  // Accounts, messages, live teams and HQ ran on a Supabase project until November 2026. It is no longer
+  // available, so they are off. To run them again: apply supabase/migrations to a new project, set
+  // { url, anonKey, region } here and allow its address in connect-src in vercel.json. The anon key is
+  // public by design: row-level security decides what it can reach. Never put a secret key here.
+  supabase: null,
 };
 
 export const PREVIEW_CHECK_IN_CODE = 'DRAGON-001';
@@ -191,9 +188,9 @@ export const EXAMPLE_SPONSORS = [
 export const FAQS = [
   { q: 'Is the event still on?', a: `No. ${EVENT.name} · ${EVENT.edition}, planned for ${EVENT.dateLabel} in Da Nang, was canceled and did not take place. No new date has been announced. The app stays open to explore.` },
   { q: 'Can people still sign up?', a: 'No. The event was canceled, so registration and the waitlist are closed. If you joined the waitlist, you can delete your entry on the Waitlist screen.' },
-  { q: 'What happens to my details?', a: 'They are kept on this device and in your Dragon Connector account. Delete my data in Settings removes both.' },
+  { q: 'What happens to my details?', a: INTEGRATIONS.supabase ? 'They are kept on this device and in your Dragon Connector account. Delete my data in Settings removes both.' : 'They stay on this device. Reset the app in Settings deletes them. Accounts are switched off, so nothing you enter is sent to anyone.' },
   { q: 'What was the plan?', a: `A free, two-day hackathon for mobile apps on Solana: ${FORMATS.A.hours}, with breakfast and lunch on both days and dinner on Saturday. The planned venue was Swinburne University Vietnam in Da Nang. ${EVENT.venue.alternative}` },
-  { q: 'How big could a team be?', a: 'Up to 4 people. You can still find teammates and make a team in this app.' },
+  { q: 'How big could a team be?', a: `Up to 4 people.${INTEGRATIONS.supabase ? ' You can still find teammates and make a team in this app.' : ''}` },
   { q: 'Who could take part?', a: 'Anyone who wanted to build, including students and first-timers. Participants under 18 needed a parent or guardian’s signed consent.' },
   { q: 'Did code have to be public?', a: `Yes. Code was to freeze at ${FORMATS.A.codeFreeze} on Sunday, with a public GitHub repository submitted in the app by ${FORMATS.A.submissionsClose}. Builders kept ownership of their code.` },
   { q: 'How were prizes to be paid?', a: 'In VND by bank transfer, or in goods. Never in crypto. The event was canceled, so no prizes will be awarded.' },

@@ -94,10 +94,24 @@ test('the app names no sponsor or prospect, never says "apply now", and keeps re
   // The FAQ says what happened first, then what was planned.
   assert.match(FAQS[0].a, /^No\. .+ was canceled and did not take place\. No new date has been announced\./);
   const faq = FAQS.map((item) => `${item.q} ${item.a}`).join(' ');
-  for (const words of [/free, two-day hackathon/, /breakfast and lunch on both days and dinner on Saturday/, /registration and the waitlist are closed/, /Delete my data in Settings/, /Up to 4 people/, /public GitHub repository/, /in VND by bank transfer, or in goods\. Never in crypto/i, /not run or endorsed by Solana Mobile/, /guardian/, /daytime only/]) assert.match(faq, words);
+  for (const words of [/free, two-day hackathon/, /breakfast and lunch on both days and dinner on Saturday/, /registration and the waitlist are closed/, INTEGRATIONS.supabase ? /Delete my data in Settings/ : /Reset the app in Settings deletes them\. Accounts are switched off/, /Up to 4 people/, /public GitHub repository/, /in VND by bank transfer, or in goods\. Never in crypto/i, /not run or endorsed by Solana Mobile/, /guardian/, /daytime only/]) assert.match(faq, words);
 });
 
-test('live services use the public key of one Supabase project, and the security policy allows only that project', () => {
+const csp = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')).headers[0].headers
+  .find((header) => header.key === 'Content-Security-Policy').value.split(';').map((part) => part.trim().split(/\s+/));
+const directive = (name) => csp.find(([key]) => key === name)?.slice(1);
+
+test('with accounts off, the app keeps no database address or key, and the security policy reaches only the app itself', { skip: Boolean(INTEGRATIONS.supabase) }, () => {
+  assert.doesNotMatch(appText, /eyJ[\w-]+\.eyJ|[a-z]{20}\.supabase\.co|sb_secret_/);
+  assert.deepEqual(directive('connect-src'), ["'self'"]);
+  assert.deepEqual(directive('script-src'), ["'self'"]);
+  const privacy = JSON.stringify(DOCS.find((doc) => doc.slug === 'privacy').body);
+  assert.match(privacy, /on this device only/);
+  assert.match(privacy, /cannot show or delete that copy/, 'and says what became of anything sent while accounts were on');
+  assert.match(privacy, /Vercel Web Analytics/);
+});
+
+test('live services use the public key of one Supabase project, and the security policy allows only that project', { skip: !INTEGRATIONS.supabase }, () => {
   const { url, anonKey, region } = INTEGRATIONS.supabase;
   const { protocol, hostname, pathname } = new URL(url);
   assert.equal(protocol, 'https:');
@@ -112,9 +126,6 @@ test('live services use the public key of one Supabase project, and the security
   }
   assert.ok(appText.includes(anonKey));
   assert.doesNotMatch(appText, /sb_secret_/);
-  const headers = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')).headers[0].headers;
-  const csp = headers.find((header) => header.key === 'Content-Security-Policy').value.split(';').map((part) => part.trim().split(/\s+/));
-  const directive = (name) => csp.find(([key]) => key === name)?.slice(1);
   assert.deepEqual(directive('connect-src'), ["'self'", `https://${hostname}`, `wss://${hostname}`]);
   assert.deepEqual(directive('script-src'), ["'self'"]);
 });
