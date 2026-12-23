@@ -1,24 +1,32 @@
 // Conversations every new installation starts with. Once the app reaches the event service, the
-// organizers' published announcements replace these copies.
-import { EVENT, FORMATS } from './event.js';
+// organizers' published announcements join the cancellation.
+import { EVENT } from './event.js';
 
-const posted = Date.parse('2026-10-30T09:00:00+07:00');
+/** The cancellation, dated when the app and the website first said so. */
+export const CANCELLATION = {
+  id: 'canceled',
+  from: 'organizers',
+  at: Date.parse('2026-12-18T20:53:00+07:00'),
+  text: `${EVENT.name} · ${EVENT.edition} was canceled. The hackathon planned for ${EVENT.dateLabel} did not take place. Thank you for joining. The app stays open to explore, and questions can go to the organizers.`,
+};
+
+/**
+ * Put the cancellation among the announcements, once, by date, unless the organizers have posted their
+ * own. Earlier posts about joining stay as history above it, so they never read as the latest news.
+ */
+export function announceCancellation(thread) {
+  if (!EVENT.canceled || thread.messages.some((message) => message.id === CANCELLATION.id || /\bcancell?ed\b/i.test(message.text))) return;
+  // Someone who had read everything so far has one new announcement, not all of them again.
+  if (thread.readAt == null && !thread.unread) thread.readAt = Math.max(0, ...thread.messages.map((message) => message.at));
+  thread.messages = [...thread.messages, { ...CANCELLATION }].sort((a, b) => a.at - b.at);
+  thread.unread = (thread.unread || 0) + 1;
+}
 
 export function seedThreads() {
+  const announcements = { id: 'announcements', kind: 'announcements', title: 'Announcements', subtitle: 'From the organizers', readOnly: true, unread: 0, messages: [] };
+  announceCancellation(announcements);
   return [
-    {
-      id: 'announcements',
-      kind: 'announcements',
-      title: 'Announcements',
-      subtitle: 'From the organizers',
-      readOnly: true,
-      unread: 3,
-      messages: [
-        { id: 'a1', from: 'organizers', at: posted, text: `${EVENT.name} · ${EVENT.edition} is a free, two-day hackathon for mobile apps on Solana, on ${FORMATS.A.dateLabel} in ${EVENT.venue.city}. Both days are daytime only, with breakfast and lunch each day and dinner on Saturday. Teams of up to 4.` },
-        { id: 'a2', from: 'organizers', at: posted + 60000, text: `Planned venue: ${EVENT.venue.name}, ${EVENT.venue.city}, confirmed when registration opens. ${EVENT.venue.alternative} Code freezes at ${FORMATS.A.codeFreeze} on Sunday, submissions close at ${FORMATS.A.submissionsClose} and the finalist demos start at ${FORMATS.A.demos}. ${EVENT.prizePolicy}` },
-        { id: 'a3', from: 'organizers', at: posted + 120000, text: 'Registration is not open yet. Join the waitlist in the app to hear first when it opens: your details carry over to registration.' },
-      ],
-    },
+    announcements,
     {
       id: 'guide',
       kind: 'guide',
@@ -26,7 +34,7 @@ export function seedThreads() {
       subtitle: 'Ask anything about the event',
       unread: 1,
       messages: [
-        { id: 'g1', from: 'guide', at: posted, text: 'Xin chào! I am the Dragon Guide. Ask me about the dates, the venue, registration, teams, judging, prizes or anything else in the app.' },
+        { id: 'g1', from: 'guide', at: CANCELLATION.at, text: 'Xin chào! I am the Dragon Guide. The event was canceled, but you can still ask me what was planned: the dates, the venue, teams, judging, prizes or anything else in the app.' },
       ],
     },
   ];

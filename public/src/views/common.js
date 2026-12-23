@@ -33,11 +33,10 @@ export function syncNote(state, ctx) {
 /** The invitation to connect details saved before accounts existed. */
 export const connectCard = () => html`<div class="card accent">
   <div class="card-head"><h2>Connect your details</h2></div>
-  <p class="muted">You saved details here before Dragon Connector accounts were switched on, so they are on this device only. Connect them to send your waitlist entry, profile, registration, team and submission to your account (Supabase, hosted in ${INTEGRATIONS.supabase?.region ?? 'the cloud'}). Then you can message builders and join teams. <a href="#/docs/privacy">How your data is kept</a>.</p>
+  <p class="muted">You saved details here before Dragon Connector accounts were switched on, so they are on this device only. Connect them to send your profile, registration, team and submission to your account (Supabase, hosted in ${INTEGRATIONS.supabase?.region ?? 'the cloud'}). Then you can message builders and join teams. <a href="#/docs/privacy">How your data is kept</a>.</p>
   <div class="row"><button type="button" class="btn primary small" data-action="connect-details">Connect my details</button></div>
 </div>`;
 
-export const usd = (value) => `$${Number(value).toLocaleString('en-US')}`;
 export const roleLabel = (id) => ROLES.find((role) => role.id === id)?.label ?? 'Role not set';
 export const trackTitle = (id) => TRACKS.find((track) => track.id === id)?.title ?? id;
 export const initials = (name = '') => name.trim().split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase() || '?';
@@ -70,7 +69,7 @@ export function brandAvatar(kind) {
 }
 
 export const previewNotice = (state) => (state.preview
-  ? html`<p class="notice"><strong>Preview mode is on.</strong> Steps that open later are unlocked on this device so you can try them. Preview check-ins and submissions are not sent to the organizers.</p>`
+  ? html`<p class="notice"><strong>Preview mode is on.</strong> The event was canceled, so this only shows how its steps were to work, on this device. Preview check-ins and submissions are not sent to the organizers.</p>`
   : '');
 
 /** A labelled control with its hint and an error slot. */

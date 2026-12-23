@@ -32,7 +32,7 @@ export default {
       </section>`;
     }
     return html`<section class="view">
-      ${head('Explore', 'Guides', 'Short reads to help you prepare: the tracks, teams, judging, demos and submitting.')}
+      ${head('Explore', 'Guides', 'Short reads on mobile, AI, teams, judging and demos. Most of them help with any hackathon.')}
       <div class="row">${questTag(state, 'first-guide')}${questTag(state, 'all-guides')}<span class="small-print">${state.guidesRead.length} of ${GUIDES.length} read</span></div>
       <ul class="list-links">${GUIDES.map((guide) => html`<li><a href="#/guides/${guide.slug}"><span><strong>${guide.title}</strong><small>${guide.summary} · ${guide.minutes} min</small></span>${state.guidesRead.includes(guide.slug) ? html`<span class="pill done">Read</span>` : icon('arrow')}</a></li>`)}</ul>
     </section>`;

@@ -28,13 +28,13 @@ function detail(state, row, ctx) {
   ].filter(([, value]) => value);
   return html`<section class="view">
     ${back('people', 'People')}
-    ${head(statusPill(row.status), row.name, row.status === 'waitlist' ? 'On the waitlist. They hear first when registration opens.' : '')}
+    ${head(statusPill(row.status), row.name, row.status === 'waitlist' ? 'On the waitlist. They signed up to hear about registration, so they may not know the event was canceled.' : '')}
     <div class="card"><dl class="summary-list">${facts.map(([label, value]) => html`<div><dt>${label}</dt><dd>${value}</dd></div>`)}</dl></div>
     <div class="form-actions">
       ${row.pass ? html`<a class="btn primary" href="#/door/${row.pass}">${icon('scan')} Open at the check-in desk</a>` : ''}
       ${row.waitlistId ? html`<button type="button" class="btn ghost" data-action="remove-waitlist" data-id="${row.waitlistId}">${icon('trash')} Remove from the waitlist</button>` : ''}
     </div>
-    ${row.status === 'unconfirmed' ? html`<p class="notice quiet">They saved their details before the waitlist and pre-registration became one step. When registration opens, the app asks them to confirm.</p>` : ''}
+    ${row.status === 'unconfirmed' ? html`<p class="notice quiet">They saved their details before the waitlist and pre-registration became one step. The event was canceled, so there is nothing for them to confirm.</p>` : ''}
   </section>`;
 }
 

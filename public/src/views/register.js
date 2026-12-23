@@ -3,7 +3,7 @@ import { icon } from '../lib/icons.js';
 import { REGISTRATION_STEPS, validateRegistrationStep } from '../lib/validate.js';
 import { officialRegistrationOpen, registrationOpen } from '../lib/gates.js';
 import { registered } from '../lib/game.js';
-import { FORMATS, GATES, INTEGRATIONS } from '../data/event.js';
+import { EVENT, FORMATS, GATES, INTEGRATIONS } from '../data/event.js';
 import { SERVICES, errorSummary, field, head, options, previewNotice, questTag, readForm, roleLabel, showErrors, syncNote, trackTitle } from './common.js';
 import { profileFields, readProfile } from './profile.js';
 
@@ -47,7 +47,7 @@ function stepFields(step, data, profile, { waitlist = null, official = true } = 
 
 /** What the builder agrees to on the last step. In preview mode nothing leaves the device. */
 function consent(official) {
-  if (!official) return 'Preview: I understand this registration stays on this device and is not sent, because registration has not opened yet.';
+  if (!official) return 'Preview: I understand this registration stays on this device and is not sent.';
   return SERVICES
     ? html`Send my registration to the Dragon Connector organizers. It is stored in their database, and I can delete it in Settings. <a href="#/docs/privacy">How your data is kept</a>`
     : 'I understand my registration stays on this device until the official registration page exists, and that I will need to confirm my details there.';
@@ -63,19 +63,14 @@ function readStep(step, form, state) {
   return { profile: state.profile, data: merged };
 }
 
-/** Registration is not open yet and preview mode is off: the waitlist is the way in. */
-function notYet(state) {
-  const entry = state.waitlist;
+/** Registration is closed and preview mode is off: say so, and where to go instead. */
+function closed(state) {
   return html`<div class="card accent">
-    <div class="card-head"><p class="eyebrow">Opens soon</p>${questTag(state, 'register')}</div>
-    <h2>Registration is not open yet</h2>
-    <p class="muted">${entry
-      ? 'You are on the waitlist, so you hear first when it opens. Your name, email, role and track are filled in for you then.'
-      : 'Join the waitlist to hear first when it opens. Your details carry over to this form.'}</p>
-    <div class="form-actions">${entry
-      ? html`<a class="btn primary" href="#/profile">Build your profile ${icon('arrow')}</a><a class="btn" href="#/waitlist">Your waitlist entry</a>`
-      : html`<a class="btn primary" href="#/waitlist">${icon('list')} Join the waitlist</a>`}</div>
-    <p class="small-print">To see the form before it opens, turn on preview mode in <a href="#/settings">Settings</a>.</p>
+    <div class="card-head"><p class="eyebrow">Closed</p>${questTag(state, 'register')}</div>
+    <h2>There is nothing to register for</h2>
+    <p class="muted">The hackathon planned for ${EVENT.dateLabel} did not take place. The rest of the app is open to explore.</p>
+    <div class="form-actions"><a class="btn primary" href="#/quests">See the quests ${icon('arrow')}</a>${state.waitlist ? html`<a class="btn" href="#/waitlist">Your waitlist entry</a>` : ''}</div>
+    <p class="small-print">To see the form builders were to fill in, turn on preview mode in <a href="#/settings">Settings</a>.</p>
   </div>`;
 }
 
@@ -89,8 +84,8 @@ export default {
       ? `Registration is open. Complete these steps${INTEGRATIONS.registrationUrl ? ', then confirm on the official registration page' : ' to register'}. Your waitlist details are filled in.`
       : GATES.registration.note);
     const editing = params[0] === 'edit';
-    // Saved before registration opened: a preview on this device, or details kept from before the
-    // waitlist and pre-registration became one step. Either becomes a registration once confirmed.
+    // Saved while registration was closed: a preview on this device, or details kept from before the
+    // waitlist and pre-registration became one step. Either becomes a registration only once confirmed.
     const unconfirmed = registered(state) && (registration.status !== 'registered' || registration.preview);
     if (registered(state) && !editing) {
       const external = official && INTEGRATIONS.registrationUrl;
@@ -102,28 +97,28 @@ export default {
           : official
             ? `Registration has opened. Confirm these details to register: ${SERVICES ? 'they go to the organizers, and you can delete them in Settings.' : 'they stay on this device.'}`
             : registration.preview
-              ? 'Saved on this device only. When registration opens, confirm these details to register.'
-              : 'When registration opens, confirm these details to register.';
+              ? 'Saved on this device only. The event was canceled, so there is nothing to confirm.'
+              : 'The event was canceled, so there is nothing to confirm. Delete my data in Settings removes these details.';
       return html`<section class="view">${intro}
         <div class="card accent">
           <div class="card-head"><p class="eyebrow">${eyebrow}</p>${questTag(state, 'register')}</div>
-          <h2>${unconfirmed ? `${registration.data.name}, your details are ready.` : `${registration.data.name}, you are registered.`}</h2>
+          <h2>${unconfirmed ? `${registration.data.name}, your details are saved.` : `${registration.data.name}, you ${EVENT.canceled ? 'were' : 'are'} registered.`}</h2>
           ${stepFields(4, registration.data, state.profile)}
           <p class="muted">${note}</p>
           <div class="form-actions">${external
             ? html`<a class="btn primary" href="${INTEGRATIONS.registrationUrl}" target="_blank" rel="noopener noreferrer">Official registration ${icon('external')}</a>`
             : unconfirmed && official
               ? html`<button type="button" class="btn primary" data-action="confirm">${icon('check')} Confirm and register</button>`
-              : html`<a class="btn primary" href="#/team">Find teammates ${icon('arrow')}</a>`}<a class="btn" href="#/register/edit">Edit details</a>${unconfirmed && !official && !state.waitlist ? html`<a class="btn ghost" href="#/waitlist">Join the waitlist</a>` : ''}</div>
+              : html`<a class="btn primary" href="#/team">Find teammates ${icon('arrow')}</a>`}${registrationOpen(state) ? html`<a class="btn" href="#/register/edit">Edit details</a>` : ''}</div>
         </div>
       </section>`;
     }
-    if (!registrationOpen(state)) return html`<section class="view">${intro}${notYet(state)}</section>`;
+    if (!registrationOpen(state)) return html`<section class="view">${intro}${closed(state)}</section>`;
     const step = Math.min(registration.step ?? 0, REGISTRATION_STEPS.length - 1);
     const last = step === REGISTRATION_STEPS.length - 1;
     return html`<section class="view">${intro}
       ${previewNotice(state)}
-      ${official ? '' : html`<p class="notice"><strong>Preview.</strong> Registration has not opened yet, so this form stays on this device. ${state.waitlist ? 'You are on the waitlist and hear first when it opens.' : html`<a href="#/waitlist">Join the waitlist</a> to hear first when it opens.`}</p>`}
+      ${official ? '' : html`<p class="notice"><strong>Preview.</strong> The event was canceled, so this form stays on this device and nothing is sent.</p>`}
       <ol class="stepper" aria-label="Registration steps">${REGISTRATION_STEPS.map((label, index) => html`<li class="${index < step ? 'done' : index === step ? 'current' : ''}" ${index === step ? html`aria-current="step"` : ''}><span>${index + 1}. ${label}</span></li>`)}</ol>
       <form data-form="step" novalidate class="card" data-input="autosave">
         <div class="card-head"><h2>${step + 1}. ${REGISTRATION_STEPS[step]}</h2>${last ? questTag(state, 'register') : html`<span class="small-print">Step ${step + 1} of ${REGISTRATION_STEPS.length}</span>`}</div>
@@ -164,7 +159,7 @@ export default {
         });
       } else {
         ctx.store.update((draft) => {
-          // Completed before registration opens (preview mode): kept on this device until confirmed.
+          // Completed while registration is closed (preview mode): kept on this device until confirmed.
           draft.registration.status = 'registered';
           draft.registration.preview = !officialRegistrationOpen(draft);
           draft.registration.updatedAt = ctx.now();

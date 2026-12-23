@@ -19,7 +19,7 @@ export default {
       </section>`;
     }
     return html`<section class="view">
-      ${head('Explore', 'Docs', 'The draft rules, the code of conduct, privacy, answers to common questions and the story behind the name.')}
+      ${head('Explore', 'Docs', 'The rules, the code of conduct, privacy, answers to common questions and the story behind the name.')}
       <ul class="list-links">${DOCS.map((doc) => html`<li><a href="#/docs/${doc.slug}"><span><strong>${doc.title}</strong><small>${doc.summary}</small></span>${doc.slug === 'rules' && state.quests.rules ? html`<span class="pill done">Read</span>` : icon('arrow')}</a></li>`)}</ul>
     </section>`;
   },

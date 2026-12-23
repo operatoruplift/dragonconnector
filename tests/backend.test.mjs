@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createBackend, fingerprint, friendly, isNetworkError, profilePayload, registrationPayload, submissionPayload } from '../public/src/lib/backend.js';
+import { createBackend, fingerprint, friendly, isNetworkError, mergeAnnouncements, profilePayload, registrationPayload, submissionPayload } from '../public/src/lib/backend.js';
 import { createStore, initialState, migrate } from '../public/src/lib/store.js';
+import { CANCELLATION, announceCancellation } from '../public/src/data/threads.js';
 import { fakeSupabase } from './fake-supabase.mjs';
+import { goingAhead } from './going-ahead.mjs';
 
 const memory = (saved = null) => {
   const data = new Map(saved ? [['dragonconnector:v1', JSON.stringify(saved)]] : []);
@@ -61,7 +63,7 @@ test('browsing creates no account; saving details creates one and only changes a
   assert.equal(fake.count('auth', 'signInAnonymously'), 0);
   const announcements = store.get().threads.announcements;
   assert.equal(announcements.title, 'Announcements');
-  assert.deepEqual(announcements.messages.map((message) => message.text), ['Dragon Connector is in planning.', 'Registration is not open.']);
+  assert.deepEqual(announcements.messages.map((message) => message.text), ['Dragon Connector is in planning.', 'Registration is not open.', CANCELLATION.text], 'the cancellation is the latest news');
   assert.deepEqual(store.get().eventSettings, { registrationOpen: false, checkInOpen: false, submissionsOpen: false });
 
   store.update((state) => { state.profile = { ...complete }; });
@@ -81,7 +83,7 @@ test('browsing creates no account; saving details creates one and only changes a
   assert.equal(fake.count('auth', 'signInAnonymously'), 1, 'one account per device');
 });
 
-test('with anonymous sign-ins switched off, the waitlist still reaches the organizers', async () => {
+test('with anonymous sign-ins switched off, the waitlist still reaches the organizers', () => goingAhead(async () => {
   const fake = fakeSupabase({ anonymous: 'disabled' });
   const { store, backend } = setup(fake);
   await backend.start();
@@ -99,6 +101,33 @@ test('with anonymous sign-ins switched off, the waitlist still reaches the organ
   const attempts = fake.count('auth', 'signInAnonymously');
   await backend.syncNow();
   assert.equal(fake.count('auth', 'signInAnonymously'), attempts, 'it does not keep asking');
+}));
+
+test('once the event is canceled, a waitlist entry that never went out stays on the device', async () => {
+  const fake = fakeSupabase();
+  const { store, backend } = setup(fake);
+  await backend.start();
+  store.update((state) => { state.waitlist = { name: 'An Nguyen', email: 'an@example.com', role: 'design', track: '', joinedAt: 1, sent: false, consented: true }; });
+  await backend.syncNow();
+  assert.equal(fake.count('rpc', 'join_waitlist'), 0);
+  assert.equal(store.get().waitlist.sent, false);
+  assert.equal(fake.count('auth', 'signInAnonymously'), 0, 'and it makes no account');
+});
+
+test('the cancellation is announced once, and not at all when the organizers have posted their own', () => {
+  const thread = { id: 'announcements', unread: 0, messages: [{ id: 'a1', from: 'organizers', at: 1, text: 'Join the waitlist.' }] };
+  announceCancellation(thread);
+  assert.deepEqual(thread.messages.map((message) => message.id), ['a1', 'canceled']);
+  assert.deepEqual([thread.unread, thread.readAt], [1, 1], 'what was read before stays read');
+  announceCancellation(thread);
+  assert.equal(thread.messages.length, 2);
+  const row = (id, body, published_at) => ({ id, body, published_at });
+  mergeAnnouncements(thread, [row(1, 'Join the waitlist.', '2026-10-30T02:00:00Z')]);
+  assert.deepEqual(thread.messages.map((message) => message.id), ['s1', 'canceled']);
+  assert.equal(thread.unread, 2);
+  mergeAnnouncements(thread, [row(1, 'Join the waitlist.', '2026-10-30T02:00:00Z'), row(2, 'Dragon Connector was cancelled.', '2026-12-18T14:00:00Z')]);
+  assert.deepEqual(thread.messages.map((message) => message.id), ['s1', 's2']);
+  goingAhead(() => { mergeAnnouncements(thread, []); assert.deepEqual(thread.messages, []); });
 });
 
 test('offline, nothing is lost, and it is sent when the connection returns', async () => {
@@ -131,7 +160,7 @@ test('a device that starts offline connects once the browser is back online', as
   assert.equal(fake.tables.profiles[0].name, 'An Nguyen');
 });
 
-test('a new account is not read back: its first save goes straight out', async () => {
+test('a new account is not read back: its first save goes straight out', () => goingAhead(async () => {
   const fake = fakeSupabase();
   const { store, backend } = setup(fake);
   await backend.start();
@@ -139,7 +168,7 @@ test('a new account is not read back: its first save goes straight out', async (
   await backend.syncNow();
   assert.deepEqual(fake.log.filter(([kind]) => kind !== 'select').map(([kind, name]) => `${kind}:${name}`), ['auth:getSession', 'auth:signInAnonymously', 'rpc:join_waitlist']);
   assert.equal(fake.tables.waitlist[0].user_id, fake.signedIn());
-});
+}));
 
 test('a returning device gets its records back, and newer details on the device win', async () => {
   const fake = fakeSupabase({ session: { user: { id: 'u-1' } } });

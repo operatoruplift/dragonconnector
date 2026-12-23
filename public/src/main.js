@@ -7,7 +7,7 @@ import { icon } from './lib/icons.js';
 import { levelFor, xpOf } from './lib/game.js';
 import { registrationOpen } from './lib/gates.js';
 import { celebrate, startTour, toast } from './lib/ui.js';
-import { seedThreads } from './data/threads.js';
+import { announceCancellation, seedThreads } from './data/threads.js';
 import { EVENT, INTEGRATIONS } from './data/event.js';
 import { startAnalytics } from './lib/analytics.js';
 import home from './views/home.js';
@@ -48,7 +48,7 @@ const NAV = [
     { route: 'docs', icon: 'doc', title: 'Docs' },
     { route: 'requirements', icon: 'checklist', title: 'Requirements' },
     { route: 'map', icon: 'map', title: 'Venue map' },
-    { route: 'prizes', icon: 'trophy', title: 'Prize pool' },
+    { route: 'prizes', icon: 'trophy', title: 'Prize plan' },
     { route: 'sponsors', icon: 'handshake', title: 'Sponsors' },
   ] },
   { label: 'You', items: [
@@ -68,10 +68,10 @@ const TABS = [
 const TOUR = [
   { target: '[data-tour="level"]', title: 'Your level', text: 'Every quest you complete earns XP. Level up from Hatchling to Dragon.' },
   { target: '#topbar .xp-chip', title: 'XP at a glance', text: 'Your level and XP follow you everywhere. Tap here to see every quest.' },
-  { target: '[data-tour="journey"]', title: 'Your journey', text: 'The waitlist (then registration), check-in, teammates, messages and submission, in order. The gold step is next.' },
+  { target: '[data-tour="journey"]', title: 'Your journey', text: 'The steps from the waitlist to the demo, in order. The event was canceled, so its own steps are closed. The gold step is next.' },
   { target: ['#sidebar a[href="#/team"]', '#tabbar a[href="#/team"]'], title: 'Find your crew', text: 'Teammates ranks builders whose skills complement yours and shows why.' },
   { target: ['#sidebar a[href="#/inbox"]', '#tabbar a[href="#/inbox"]'], title: 'Messages', text: 'Talk to your team, read announcements and ask the Dragon Guide about the event.' },
-  { target: ['#sidebar .nav-group:nth-child(2)', '#tabbar a[href="#/more"]'], title: 'Everything else', text: 'The schedule, guides, docs, requirements, venue map, prize pool and sponsors.' },
+  { target: ['#sidebar .nav-group:nth-child(2)', '#tabbar a[href="#/more"]'], title: 'Everything else', text: 'The planned schedule, guides, docs, requirements, venue map, prizes and sponsor tiers.' },
   { target: '[data-tour="explore"]', title: 'Explore for XP', text: 'Every section has its own quest. Visiting it counts.' },
 ];
 
@@ -98,6 +98,7 @@ function safeStorage() {
 // First run: the starting conversations and a check-in pass code.
 store.update((state) => {
   for (const thread of seedThreads()) if (!state.threads[thread.id]) state.threads[thread.id] = thread;
+  announceCancellation(state.threads.announcements); // for installations from before the event was canceled
   if (!state.passCode) state.passCode = newPassCode();
   if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) state.installed = true;
 }, { quiet: true });
@@ -307,7 +308,7 @@ if (!store.get().welcomed) {
     <img src="brand/dragon-connector-logo-stacked.svg" alt="" width="636" height="444">
     <p class="eyebrow">${EVENT.edition} · ${EVENT.tagline}</p>
     <h2 id="welcome-title">Welcome, builder</h2>
-    <ul><li>Every step from the waitlist to your demo is a quest that earns XP.</li><li>Find teammates, message them and plan your build.</li><li><strong>${EVENT.name} · ${EVENT.edition}, planned for ${EVENT.dateLabel} in Da Nang, has been canceled.</strong> The app stays open to look around.</li></ul>
+    <ul><li><strong>${EVENT.name} · ${EVENT.edition}, planned for ${EVENT.dateLabel} in Da Nang, was canceled.</strong> The app stays open to look around.</li><li>Every part of it is a quest that earns XP.</li><li>You can still find builders, message them and make a team.</li></ul>
     <div class="form-actions"><button type="button" class="btn primary" data-welcome="tour">Take the tour</button><button type="button" class="btn ghost" data-welcome="skip">Explore on my own</button></div>
   </div>`);
   document.body.append(welcome);

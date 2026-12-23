@@ -1,6 +1,7 @@
 // Quests, levels and badges. XP is never stored: it is the sum of the quests a person has
 // completed, and a quest stays complete once earned.
 import { GUIDES, REQUIREMENTS } from '../data/content.js';
+import { EVENT } from '../data/event.js';
 import { registrationOpen } from './gates.js';
 
 export const LEVELS = [
@@ -24,12 +25,16 @@ export function profileComplete(profile = {}) {
   return Boolean(profile.name?.trim() && profile.role && (profile.skills?.length ?? 0) >= 3 && (profile.tracks?.length ?? 0) >= 1 && profile.lookingFor);
 }
 
+/** The event's own quests can be done while the event is on, or on this device in preview mode. */
+const triable = (state) => !EVENT.canceled || state.preview;
+
 export const QUESTS = [
-  // One step to get in: the waitlist until registration opens, then registration. Registering counts
-  // for the list too, so builders who arrive after it opens are not left a quest short.
-  { id: 'waitlist', phase: 'Get in', title: 'Get on the list', xp: 50, route: 'waitlist', hint: 'Join the waitlist, or register when registration opens.', done: (s) => Boolean(s.waitlist) || registered(s) },
+  // One step to get in: the waitlist, or registration once it opens. Registering counts for the list
+  // too, so nobody is left a quest short. The event was canceled, so the list is closed: preview mode
+  // still opens registration on this device, and both quests with it.
+  { id: 'waitlist', phase: 'Get in', title: 'Get on the list', xp: 50, route: 'waitlist', hint: 'Closed: the event was canceled. Registering in preview mode counts.', ready: () => !EVENT.canceled, done: (s) => Boolean(s.waitlist) || registered(s) },
   { id: 'profile', phase: 'Get in', title: 'Build your builder profile', xp: 100, route: 'profile', hint: 'Name, role, three skills, a track and what you are looking for.', done: (s) => profileComplete(s.profile) },
-  { id: 'register', phase: 'Get in', title: 'Register', xp: 150, route: 'register', hint: 'Opens with registration. Your waitlist details are filled in for you.', ready: (s) => registrationOpen(s), done: registered },
+  { id: 'register', phase: 'Get in', title: 'Register', xp: 150, route: 'register', hint: 'Closed: the event was canceled. Preview mode in Settings opens the form.', ready: (s) => registrationOpen(s), done: registered },
   { id: 'tour', phase: 'Get in', title: 'Take the app tour', xp: 50, route: 'home', done: (s) => s.tourDone },
   { id: 'install', phase: 'Get in', title: 'Install the app', xp: 50, route: 'settings', done: (s) => s.installed },
   { id: 'browse', phase: 'Find your crew', title: 'Explore teammate matches', xp: 20, route: 'team', done: (s) => Boolean(s.visited.team) },
@@ -41,13 +46,13 @@ export const QUESTS = [
   { id: 'checklist', phase: 'Prepare', title: 'Tick off the requirements checklist', xp: 50, route: 'requirements', done: (s) => requirementIds.every((id) => s.requirementsChecked.includes(id)) },
   { id: 'plan', phase: 'Prepare', title: 'Save three sessions to your plan', xp: 30, route: 'schedule', done: (s) => s.bookmarks.length >= 3 },
   { id: 'map', phase: 'Prepare', title: 'Scout the venue map', xp: 20, route: 'map', done: (s) => Boolean(s.visited.map) },
-  { id: 'prizes', phase: 'Prepare', title: 'Learn how prizes are judged', xp: 20, route: 'prizes', done: (s) => Boolean(s.visited.prizes) },
-  { id: 'sponsors', phase: 'Prepare', title: 'Meet the partner programme', xp: 20, route: 'sponsors', done: (s) => Boolean(s.visited.sponsors) },
-  { id: 'rules', phase: 'Prepare', title: 'Read the draft rules', xp: 20, route: 'docs/rules', done: (s) => Boolean(s.visited['docs/rules']) },
+  { id: 'prizes', phase: 'Prepare', title: 'Learn how judging was planned', xp: 20, route: 'prizes', done: (s) => Boolean(s.visited.prizes) },
+  { id: 'sponsors', phase: 'Prepare', title: 'See the sponsor tiers', xp: 20, route: 'sponsors', done: (s) => Boolean(s.visited.sponsors) },
+  { id: 'rules', phase: 'Prepare', title: 'Read the official rules', xp: 20, route: 'docs/rules', done: (s) => Boolean(s.visited['docs/rules']) },
   { id: 'task', phase: 'Prepare', title: 'Complete a task of your own', xp: 20, route: 'quests', done: (s) => s.tasks.some((task) => task.done) },
-  { id: 'checkin', phase: 'At the event', title: 'Check in at the venue', xp: 200, route: 'checkin', done: (s) => Boolean(s.checkIn) },
+  { id: 'checkin', phase: 'At the event', title: 'Check in at the venue', xp: 200, route: 'checkin', hint: 'Closed: the event was canceled. Preview mode lets you try it.', ready: triable, done: (s) => Boolean(s.checkIn) },
   { id: 'draft', phase: 'At the event', title: 'Start your submission', xp: 50, route: 'submit', done: (s) => s.submission.status !== 'empty' },
-  { id: 'submit', phase: 'At the event', title: 'Submit your project', xp: 250, route: 'submit', done: (s) => s.submission.status === 'submitted' },
+  { id: 'submit', phase: 'At the event', title: 'Submit your project', xp: 250, route: 'submit', hint: 'Closed: the event was canceled. Preview mode lets you try it.', ready: triable, done: (s) => s.submission.status === 'submitted' },
 ];
 
 export const MAX_XP = QUESTS.reduce((sum, quest) => sum + quest.xp, 0);
@@ -99,5 +104,6 @@ export function applyProgress(draft, now) {
 export function nextQuest(state) {
   const open = QUESTS.filter((quest) => !state.quests[quest.id]);
   const ready = open.filter((quest) => quest.ready?.(state) ?? true);
-  return ready.find((quest) => quest.phase !== 'At the event') ?? ready[0] ?? open[0] ?? null;
+  // Once an event is canceled, a closed quest is never suggested.
+  return ready.find((quest) => quest.phase !== 'At the event') ?? ready[0] ?? (EVENT.canceled ? null : open[0] ?? null);
 }

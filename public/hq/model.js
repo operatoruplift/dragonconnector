@@ -17,7 +17,7 @@ export const INQUIRY_STATUSES = [
 ];
 export const ROLE_LABEL = { organizer: 'Organizer', judge: 'Judge', crew: 'Check-in crew' };
 export const SWITCHES = [
-  { id: 'registration_open', title: 'Registration', on: 'Builders can register in the app. The waitlist step becomes Register.', off: 'Builders join the waitlist. Registration stays closed.' },
+  { id: 'registration_open', title: 'Registration', on: 'Builders can register in the app. The waitlist step becomes Register.', off: 'Registration stays closed.' },
   { id: 'check_in_open', title: 'Self check-in', on: 'Builders can check themselves in with the venue code below.', off: 'Only the check-in desk checks people in.' },
   { id: 'submissions_open', title: 'Final submissions', on: 'Builders can submit their projects. Drafts are always allowed.', off: 'Builders can save drafts but not submit.' },
   { id: 'judging_open', title: 'Judging', on: 'Judges can score submitted projects in HQ.', off: 'Judges can read projects, but scores are frozen.' },

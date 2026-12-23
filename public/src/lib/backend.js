@@ -9,7 +9,9 @@
 // supabase/migrations decides what each account can reach; nothing here is trusted for that.
 import { isWebUrl, SUBMISSION_CHECKS } from './validate.js';
 import { newPassCode } from './store.js';
+import { EVENT } from '../data/event.js';
 import { ROLES } from '../data/people.js';
+import { announceCancellation } from '../data/threads.js';
 
 export const threadIdFor = (conversationId) => `c-${conversationId}`;
 
@@ -217,6 +219,7 @@ export function mergeAnnouncements(thread, rows, viewing = false) {
   // The thread a device started with: everything shown so far counts as read once it was opened.
   if (thread.readAt == null) thread.readAt = thread.unread ? 0 : thread.messages.reduce((latest, message) => Math.max(latest, message.at), 0);
   thread.messages = rows.map((row) => ({ id: `s${row.id}`, from: 'organizers', at: Date.parse(row.published_at), text: row.body }));
+  announceCancellation(thread);
   if (viewing) markRead(thread);
   else thread.unread = countUnread(thread);
 }
@@ -637,6 +640,7 @@ export function createBackend({
 
   async function syncWaitlist() {
     const entry = store.get().waitlist;
+    if (EVENT.canceled) return; // the list is closed, so an entry that never went out stays on the device
     if (!entry || entry.sent || !(entry.consented || accountMode())) return;
     const print = JSON.stringify([entry.name, entry.email, entry.role, entry.track]);
     if (rejected.waitlist === print) return;

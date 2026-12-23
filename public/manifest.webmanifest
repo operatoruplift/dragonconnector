@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Dragon Connector · Da Nang / 001",
   "short_name": "Dragon Connector",
-  "description": "Your quest log for Dragon Connector, a free two-day hackathon for mobile apps on Solana in Da Nang.",
+  "description": "The participant app for Dragon Connector, a hackathon for mobile apps on Solana in Da Nang. The event was canceled; the app stays open to explore.",
   "lang": "en",
   "start_url": "./#/",
   "scope": "./",
@@ -23,7 +23,7 @@
     { "name": "Check-in pass", "url": "./#/checkin" }
   ],
   "screenshots": [
-    { "src": "icons/screenshot-narrow.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Your quest journey from waitlist to demo" },
+    { "src": "icons/screenshot-narrow.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Your quests, level and badges on Home" },
     { "src": "icons/screenshot-wide.png", "sizes": "1440x900", "type": "image/png", "form_factor": "wide", "label": "Teammate matches with the reasons behind them" }
   ]
 }

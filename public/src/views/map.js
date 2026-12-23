@@ -10,8 +10,8 @@ export default {
   render(state) {
     const zone = MAP_ZONES.find((item) => item.id === selected) ?? MAP_ZONES[0];
     return html`<section class="view">
-      ${head('Explore', 'Venue map', `${EVENT.venue.name}, ${EVENT.venue.city}. ${EVENT.venue.status} ${EVENT.venue.alternative}`)}
-      <p class="notice quiet"><strong>Illustrative layout.</strong> The zones come from the stations in the event plan. The real floor plan will follow the confirmed room.</p>
+      ${head('Explore', 'Venue map', `How the room was to work. The planned venue was ${EVENT.venue.name}, ${EVENT.venue.city}. ${EVENT.venue.alternative}`)}
+      <p class="notice quiet"><strong>Illustrative layout.</strong> The zones come from the stations in the event plan. This is not a real floor plan.</p>
       <div class="map-wrap">
         <svg class="floor" viewBox="0 0 800 400" role="group" aria-label="Illustrative venue floor plan">
           <rect x="1" y="1" width="798" height="398" rx="6" fill="none" stroke="rgba(248,248,246,0.2)" stroke-dasharray="6 6"/>

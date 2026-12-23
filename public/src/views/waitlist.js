@@ -18,6 +18,33 @@ function entryStatus(state, ctx) {
   return 'Your entry is saved on this device but has not reached the organizers yet.';
 }
 
+/** The event was canceled: the list takes no new names, and anyone on it can still see and delete their entry. */
+function closed(state) {
+  const entry = state.waitlist;
+  const intro = head('Step 01 · Get in', 'Waitlist', `${EVENT.name} · ${EVENT.edition} was canceled, so the waitlist is closed.`);
+  if (!entry) {
+    return html`<section class="view">${intro}
+      <div class="card accent">
+        <p class="eyebrow">Closed</p>
+        <h2>There is nothing to join</h2>
+        <p class="muted">The hackathon planned for ${EVENT.dateLabel} did not take place. The rest of the app is open to explore.</p>
+        <div class="form-actions"><a class="btn primary" href="#/quests">See the quests ${icon('arrow')}</a><a class="btn" href="${EVENT.contactUrl}" target="_blank" rel="noopener noreferrer">Contact the organizer ${icon('external')}</a></div>
+      </div>
+    </section>`;
+  }
+  return html`<section class="view">${intro}
+    <div class="card accent">
+      <div class="card-head"><p class="eyebrow">Your entry</p>${questTag(state, 'waitlist')}</div>
+      <h2>${entry.name}</h2>
+      ${details(entry)}
+      <p class="muted">${entry.sent ? 'The organizers have this entry.' : 'This entry is saved on this device and was not sent to the organizers.'} The event was canceled, so you can delete it.</p>
+      <div class="form-actions"><button type="button" class="btn primary" data-action="leave">${icon('trash')} Delete my entry</button><a class="btn" href="${EVENT.contactUrl}" target="_blank" rel="noopener noreferrer">Contact the organizer ${icon('external')}</a></div>
+    </div>
+  </section>`;
+}
+
+const details = (entry) => html`<dl class="summary-list"><div><dt>Email</dt><dd>${entry.email}</dd></div><div><dt>Role</dt><dd>${roleLabel(entry.role)}</dd></div><div><dt>Track</dt><dd>${entry.track ? trackTitle(entry.track) : 'Not sure yet'}</dd></div><div><dt>Joined</dt><dd>${new Date(entry.joinedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</dd></div></dl>`;
+
 /** Send the saved entry and say how it went. */
 async function send(ctx) {
   sending = true;
@@ -36,6 +63,7 @@ export default {
   title: () => 'Waitlist',
   live: false,
   render(state, params, ctx) {
+    if (EVENT.canceled) return closed(state);
     const entry = state.waitlist;
     const editing = params[0] === 'edit';
     const open = officialRegistrationOpen(state);
@@ -58,7 +86,7 @@ export default {
         <div class="card accent">
           <div class="card-head"><p class="eyebrow">You are on the list</p>${questTag(state, 'waitlist')}</div>
           <h2>${entry.name}</h2>
-          <dl class="summary-list"><div><dt>Email</dt><dd>${entry.email}</dd></div><div><dt>Role</dt><dd>${roleLabel(entry.role)}</dd></div><div><dt>Track</dt><dd>${entry.track ? trackTitle(entry.track) : 'Not sure yet'}</dd></div><div><dt>Joined</dt><dd>${new Date(entry.joinedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</dd></div></dl>
+          ${details(entry)}
           <p class="muted">${entryStatus(state, ctx)}</p>
           <div class="form-actions">${open ? html`<a class="btn primary" href="#/register">${icon('pen')} Register now</a>` : html`<a class="btn primary" href="#/profile">Build your profile ${icon('arrow')}</a>`}${SERVICES && !entry.sent && !sending ? html`<button type="button" class="btn" data-action="send">${icon('send')} Send my entry</button>` : ''}<a class="btn" href="#/waitlist/edit">Edit entry</a><button type="button" class="btn ghost" data-action="leave">Leave the waitlist</button></div>
         </div>
@@ -82,6 +110,7 @@ export default {
   },
   forms: {
     async join(form, event, ctx) {
+      if (EVENT.canceled) return;
       const data = readForm(form);
       if (!showErrors(form, validateWaitlist(data))) return;
       const previous = ctx.store.get().waitlist;
@@ -116,7 +145,7 @@ export default {
     async leave(button, event, ctx) {
       const entry = ctx.store.get().waitlist;
       const sent = Boolean(entry?.sent && ctx.backend);
-      if (!confirm(sent ? 'Leave the waitlist? Your entry is deleted from this device and from the organizers\' list.' : 'Leave the waitlist and delete your entry from this device?')) return;
+      if (!confirm(sent ? 'Delete your waitlist entry? It is removed from this device and from the organizers\' list.' : 'Delete your waitlist entry from this device?')) return;
       if (sent) {
         const result = await ctx.backend.leaveWaitlist();
         if (result.error) {

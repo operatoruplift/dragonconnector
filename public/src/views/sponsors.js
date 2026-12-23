@@ -48,16 +48,15 @@ export default {
     const examples = !SPONSORS.length && state.preview;
     const list = SPONSORS.length ? SPONSORS : examples ? EXAMPLE_SPONSORS.map((sponsor) => ({ ...sponsor, example: true })) : [];
     return html`<section class="view">
-      ${head('Explore', 'Sponsors & partners', 'Who supports Dragon Connector, and how organizations can get involved.')}
-      ${examples ? html`<p class="notice"><strong>Example placements.</strong> Preview mode fills this page with placeholder brands to show where each tier appears. None of them is a sponsor.</p>` : ''}
+      ${head('Explore', 'Sponsors & partners', 'The sponsor tiers as they were planned. The event was canceled, so there is nothing to sponsor.')}
+      ${examples ? html`<p class="notice"><strong>Example placements.</strong> Preview mode fills this page with placeholder brands to show where each tier was to appear. None of them is a sponsor.</p>` : ''}
       ${list.length
         ? placed(list)
-        : html`<div class="card accent"><div class="card-head"><p class="eyebrow">Sponsors</p>${questTag(state, 'sponsors')}</div><h2>To be announced</h2><p class="muted">No sponsor or partner is confirmed yet. Organizations appear here only after they agree in writing to be named. Until then, nothing in this app implies sponsorship or endorsement.</p></div>`}
+        : html`<div class="card accent"><div class="card-head"><p class="eyebrow">Sponsors</p>${questTag(state, 'sponsors')}</div><h2>Sponsoring is closed</h2><p class="muted">The event was canceled. No sponsor or partner is named in this app, and nothing in it implies sponsorship or endorsement.</p><div class="row"><a class="btn" href="${EVENT.contactUrl}" target="_blank" rel="noopener noreferrer">Contact the organizer ${icon('external')}</a></div></div>`}
       <section class="stack" aria-labelledby="offers-title">
-        <h2 id="offers-title">Sponsor tiers</h2>
-        <p class="muted">Four tiers, each with its own place on this page. Every contribution is agreed in writing before it is announced, and every prize is paid in VND or goods.</p>
+        <h2 id="offers-title">The planned tiers</h2>
+        <p class="muted">Four tiers, each with its own place on this page. They are no longer on offer and stay here for the record.</p>
         <div class="grid cols-2">${PACKAGES.map((pack) => html`<div class="card package"><p class="eyebrow">${pack.contribution}</p><h3>${pack.name}</h3><p class="small-print"><strong>On this page:</strong> ${pack.placement}</p></div>`)}</div>
-        <a class="btn primary" href="${EVENT.sponsorsUrl}" target="_blank" rel="noopener noreferrer">Become a sponsor ${icon('external')}</a>
       </section>
     </section>`;
   },

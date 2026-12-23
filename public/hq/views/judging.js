@@ -35,7 +35,7 @@ function results(state) {
       ${row.scores.length ? html`<tr class="breakdown"><td colspan="${CRITERIA.length + 4}"><details><summary>Scores and notes from ${row.scores.length} judge${row.scores.length === 1 ? '' : 's'}</summary>
         <ul class="plain-list">${row.scores.map((score) => html`<li><strong>${score.judge}</strong>${score.revoked ? html`<span class="pill">Revoked</span>` : ''}<span class="small-print">${score.conflict ? 'Conflict of interest: not scored' : score.total === null ? 'Not finished' : `${score.total} of ${MAX_TOTAL} · ${CRITERIA.map((item) => `${item.label} ${score[item.id]}`).join(' · ')}`}</span>${score.notes ? html`<span class="snippet">${score.notes}</span>` : ''}</li>`)}</ul>
       </details></td></tr>` : ''}`)}</tbody>
-    </table></div>` : empty('No submitted projects yet. They appear here once builders submit, on Sunday 13 December.')}
+    </table></div>` : empty('No projects were submitted. The event was canceled.')}
   </section>`;
 }
 
@@ -46,7 +46,7 @@ function judgeHome(state) {
   const done = data.projects.filter((project) => project.score && (project.score.conflict || scoreTotal(project.score) !== null)).length;
   return html`<section class="view">
     ${head('Judging', `Welcome, ${first}`, `Score each submitted project on the ${CRITERIA.length} criteria, ${CRITERIA[0].max} points each. If you know a team, mark a conflict of interest instead.`)}
-    ${data.judging_open ? '' : html`<p class="notice"><strong>Judging is closed.</strong> You can read every project now; scoring opens when the organizers start judging.</p>`}
+    ${data.judging_open ? '' : html`<p class="notice"><strong>Judging is closed.</strong> The event was canceled. You can still read every project.</p>`}
     <div class="card">
       <div class="card-head"><h2>Your progress</h2><span class="small-print">${done} of ${data.projects.length} done</span></div>
       ${meter(done, data.projects.length || 1, `${done} of ${data.projects.length} projects done`)}
@@ -56,7 +56,7 @@ function judgeHome(state) {
       const total = project.score ? scoreTotal(project.score) : null;
       const status = project.score?.conflict ? html`<span class="pill">Conflict</span>` : total !== null ? html`<span class="pill gold">${icon('check')} ${total} of ${MAX_TOTAL}</span>` : html`<span class="pill">To score</span>`;
       return html`<li><a class="project-row" href="#/score/${project.id}"><span class="stack" style="gap:2px"><strong>${project.name}</strong><span class="small-print">${[project.team ? `Team ${project.team}` : project.members.join(', '), trackLabel(project.track)].filter(Boolean).join(' · ')}</span>${project.tagline ? html`<span class="muted">${project.tagline}</span>` : ''}</span>${status}</a></li>`;
-    })}</ul>` : empty('No projects have been submitted yet. Submissions close at 16:30 on Sunday 13 December; the list fills in as teams submit.')}
+    })}</ul>` : empty('No projects were submitted. The event was canceled.')}
   </section>`;
 }
 

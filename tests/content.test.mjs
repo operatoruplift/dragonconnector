@@ -67,14 +67,13 @@ test('nothing in the app still says one day, 19 December, 08:00, 18:00 or 20:00'
 
 test('prizes come from the sponsor tiers, are paid in VND or goods, and nothing claims money that is not there', () => {
   assert.deepEqual(PRIZES.categories.map((item) => item.id), ['grand', 'track', 'named']);
-  assert.equal(PRIZES.cashReceivedUsd, 0);
   assert.equal(JUDGING.rubric.reduce((sum, item) => sum + item.points, 0), 100);
   assert.equal(JUDGING.slot.reduce((sum, part) => sum + part.minutes, 0), JUDGING.slotMinutes);
   assert.equal(JUDGING.finalists, 10);
   assert.deepEqual(TRACKS.map((track) => track.id), ['mobile', 'ai', 'university']);
-  assert.ok(PRIZES.notes.some((note) => /nothing is funded yet/.test(note)));
+  assert.ok(PRIZES.notes.some((note) => /canceled, so no prizes will be awarded/.test(note)));
   assert.ok(PRIZES.notes.some((note) => /in VND by bank transfer, or in goods\. Never in crypto/.test(note)));
-  assert.ok(PRIZES.notes.some((note) => /over VND 20 million carry 10% personal income tax, which the payer withholds/.test(note)));
+  assert.ok(PRIZES.notes.some((note) => /over VND 20 million would have carried 10% personal income tax, withheld and declared by the payer/.test(note)));
   assert.deepEqual(TRACKS.map((track) => track.title), ['Consumer mobile', 'AI on mobile', 'First-time builders']);
 });
 
@@ -92,9 +91,10 @@ test('the app names no sponsor or prospect, never says "apply now", and keeps re
   // Preview mode's placeholder brands are plainly placeholders, and every package has at least one.
   for (const example of EXAMPLE_SPONSORS) assert.match(example.name, /^Your /);
   for (const pack of PACKAGES) assert.ok(EXAMPLE_SPONSORS.some((example) => example.package === pack.id), pack.id);
-  // The FAQ covers the basics participants ask first.
+  // The FAQ says what happened first, then what was planned.
+  assert.match(FAQS[0].a, /^No\. .+ was canceled and did not take place\. No new date has been announced\./);
   const faq = FAQS.map((item) => `${item.q} ${item.a}`).join(' ');
-  for (const words of [/free to attend/, /breakfast and lunch on both days, and dinner on Saturday/, /Up to 4 people/, /public GitHub repository/, /in VND by bank transfer, or in goods\. Never in crypto/i, /not run or endorsed by Solana Mobile/, /guardian/, /daytime only/]) assert.match(faq, words);
+  for (const words of [/free, two-day hackathon/, /breakfast and lunch on both days and dinner on Saturday/, /registration and the waitlist are closed/, /Delete my data in Settings/, /Up to 4 people/, /public GitHub repository/, /in VND by bank transfer, or in goods\. Never in crypto/i, /not run or endorsed by Solana Mobile/, /guardian/, /daytime only/]) assert.match(faq, words);
 });
 
 test('live services use the public key of one Supabase project, and the security policy allows only that project', () => {
@@ -162,17 +162,18 @@ test('the event is independent: no "Solana Mobile" track, no fast-track prize an
   for (const track of TRACKS) assert.doesNotMatch(track.title, /Solana Mobile/);
   // "Solana Mobile" appears only in the independence line, its FAQ and links to its developer docs.
   for (const [match] of appText.matchAll(/[^.\n`]*Solana Mobile[^.\n`]*/g)) {
-    assert.match(match, /not run or endorsed by Solana Mobile|Is this a Solana Mobile event|Solana Mobile developer docs/, match);
+    assert.match(match, /not run or endorsed by Solana Mobile|Was this a Solana Mobile event|Solana Mobile developer docs/, match);
   }
   assert.doesNotMatch(appText, /fast-track(?! is)|USDC|USDT|USDG|paid in (SOL|crypto|tokens)/i);
   assert.equal(EVENT.teamMax, 4);
 });
 
-test('the venue answers name the planned venue and S-Talent Cafe, which is also available', async () => {
+test('the venue answers name the planned venue and S-Talent Cafe, which was also available', async () => {
   const { answer } = await import('../public/src/lib/guide.js');
   const { EVENT } = await import('../public/src/data/event.js');
   const reply = answer('Where is the venue?');
-  assert.match(reply.text, /Swinburne University Vietnam/);
-  assert.match(reply.text, /S-Talent Cafe is also available, with two floors, a large event space, a big-screen projector and a rooftop\./);
+  assert.match(reply.text, /planned venue was Swinburne University Vietnam/);
+  assert.match(reply.text, /The event was canceled\./);
+  assert.match(reply.text, /S-Talent Cafe was also available, with two floors, a large event space, a big-screen projector and a rooftop\./);
   assert.match(EVENT.venue.alternative, /^S-Talent Cafe/);
 });

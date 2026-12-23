@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { goingAhead, INVITES } from './going-ahead.mjs';
 import { BADGES, LEVELS, MAX_XP, QUESTS, applyProgress, earnedBadges, levelFor, nextQuest, profileComplete, xpOf } from '../public/src/lib/game.js';
 import { STORAGE_KEY, createStore, initialState, migrate } from '../public/src/lib/store.js';
 import { matchScore, rankMatches } from '../public/src/lib/match.js';
-import { answer } from '../public/src/lib/guide.js';
+import { TOPICS, answer } from '../public/src/lib/guide.js';
 import { SAMPLE_PROFILES } from '../public/src/data/people.js';
 
 const memory = () => {
@@ -36,9 +37,21 @@ test('progress is recorded once, derives XP, and reports quests, level-ups and b
   state.waitlist = null;
   applyProgress(state, 300);
   assert.equal(state.quests.waitlist, 100, 'a completed quest stays complete');
-  assert.equal(nextQuest(state).id, 'tour', 'registration has not opened, so the next quest is one that can be done now');
+  assert.equal(nextQuest(state).id, 'tour', 'registration is closed, so the next quest is one that can be done now');
   assert.equal(nextQuest({ ...state, preview: true }).id, 'register', 'preview mode unlocks registration');
-  assert.equal(nextQuest({ ...state, eventSettings: { registrationOpen: true } }).id, 'register', 'and so do the organizers');
+  assert.equal(nextQuest({ ...state, eventSettings: { registrationOpen: true } }).id, 'tour', 'the organizers\' switch does not reopen a canceled event');
+  goingAhead(() => assert.equal(nextQuest({ ...state, eventSettings: { registrationOpen: true } }).id, 'register', 'it would for an event that goes ahead'));
+});
+
+test('a canceled event never suggests its own steps, only what can still be done', () => {
+  const fresh = initialState(1);
+  assert.equal(nextQuest(fresh).id, 'profile', 'not the waitlist');
+  goingAhead(() => assert.equal(nextQuest(fresh).id, 'waitlist'));
+  const closed = ['waitlist', 'register', 'checkin', 'submit'];
+  const state = { ...fresh, quests: Object.fromEntries(QUESTS.filter((quest) => !closed.includes(quest.id)).map((quest) => [quest.id, 1])) };
+  assert.equal(nextQuest(state), null, 'everything open is done');
+  assert.equal(nextQuest({ ...state, preview: true }).id, 'register');
+  for (const id of closed) assert.match(QUESTS.find((quest) => quest.id === id).hint, /^Closed: the event was canceled\./, id);
 });
 
 test('registering also puts a builder on the list, so arriving after registration opens costs no XP', () => {
@@ -113,20 +126,23 @@ test('matching rewards complementary roles and explains itself', () => {
   assert.deepEqual(rankMatches(me, SAMPLE_PROFILES).map((match) => match.profile.id), rankMatches(me, [...SAMPLE_PROFILES].reverse()).map((match) => match.profile.id));
 });
 
-test('the Dragon Guide answers from event data and keeps the caveats', () => {
+test('the Dragon Guide says the event was canceled and answers what was planned', () => {
   const ask = (question) => answer(question);
   assert.equal(ask('When is code freeze?').topic, 'submit');
   assert.equal(ask('my email is available').topic, 'fallback', 'no substring matches');
   assert.equal(ask('Who are the judges?').topic, 'judging', 'plurals match');
-  assert.match(ask('What are the prizes?').text, /paid in VND or goods, never in crypto/);
-  assert.match(ask('When is it?').text, /Saturday 12 and Sunday 13 December 2026: 08:30–19:00 on Saturday and 08:30–18:45 on Sunday/);
-  assert.match(ask('When is code freeze?').text, /16:00 on Sunday 13 December, and submissions close at 16:30/);
-  assert.match(ask('Is it overnight?').text, /daytime only: the venue closes at 19:00 on Saturday and 18:45 on Sunday/);
-  assert.match(ask('is lunch provided').text, /Breakfast and lunch are included on both days, and dinner on Saturday/);
-  assert.match(ask('What is the schedule?').text, /Code freezes at 16:00 on Sunday, submissions close at 16:30 and the finalist demos start at 16:45/);
-  assert.match(ask('Can I register?').text, /not open/);
-  assert.doesNotMatch(ask('Can I register?').text, /device/, 'pre-registrations sync to the account now');
-  assert.match(ask('Any sponsors?').text, /No sponsor is confirmed/);
+  for (const question of ['Is it canceled?', 'was it cancelled', 'Is it still on?', 'Is there a new date?', 'was the event postponed']) assert.equal(ask(question).topic, 'canceled', question);
+  assert.match(ask('Is it still on?').text, /was canceled\. .+ did not take place\. No new date has been announced/);
+  assert.match(ask('What are the prizes?').text, /no prizes will be awarded.+paid in VND or goods, never in crypto/);
+  assert.match(ask('When is it?').text, /was planned for Saturday 12 and Sunday 13 December 2026\. It was canceled/);
+  assert.match(ask('When is code freeze?').text, /submissions are closed\. Code was to freeze at 16:00 on Sunday 13 December, with submissions by 16:30/);
+  assert.match(ask('Is it overnight?').text, /daytime only: the venue was to close at 19:00 on Saturday and 18:45 on Sunday/);
+  assert.match(ask('is lunch provided').text, /plan included breakfast and lunch on both days, and dinner on Saturday/);
+  assert.match(ask('What is the schedule?').text, /08:30–19:00 on Saturday and 08:30–18:45 on Sunday.+freeze at 16:00 on Sunday, with the finalist demos from 16:45\. The event was canceled/);
+  for (const question of ['Can I register?', 'Can I still join?', 'How do I join the waitlist?']) assert.match(ask(question).text, /registration and the waitlist are closed/, question);
+  assert.match(ask('Any sponsors?').text, /nothing to sponsor/);
+  assert.equal(ask('Can I join a team?').topic, 'team');
+  for (const topic of TOPICS) assert.doesNotMatch(topic.answer().text, INVITES, topic.id);
   const cases = {
     'hello': 'hello', 'which date?': 'dates', 'where is the venue': 'venue', 'find a teammate': 'team', 'how do I check in': 'checkin',
     'the agenda': 'schedule', 'which track': 'tracks', 'what should I bring': 'bring', 'is lunch provided': 'food',

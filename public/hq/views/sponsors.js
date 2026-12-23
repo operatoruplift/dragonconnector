@@ -13,7 +13,7 @@ export default {
     if (!state.event) return html`<section class="view">${head('Partners', 'Sponsors')}${waiting(state)}</section>`;
     const list = state.event.inquiries ?? [];
     return html`<section class="view">
-      ${head('Partners', 'Sponsor enquiries', 'From the Become a sponsor form on the website. Track each one from new to confirmed.', html`
+      ${head('Partners', 'Sponsor enquiries', 'From the sponsor form that was on the website. The event was canceled, so the form is closed.', html`
         <button type="button" class="btn small" data-action="export-inquiries">${icon('download')} Enquiries CSV</button>
         <a class="btn small" href="${EVENT.sponsorsUrl}" target="_blank" rel="noopener noreferrer">Sponsor page ${icon('external')}</a>`)}
       <div class="chips" aria-label="Pipeline">${INQUIRY_STATUSES.map((status) => html`<span class="chip">${status.label} · ${list.filter((item) => item.status === status.id).length}</span>`)}</div>
@@ -26,7 +26,7 @@ export default {
           <div class="field"><label for="f-notes-${item.id}">Notes</label><textarea id="f-notes-${item.id}" name="notes" maxlength="2000" rows="2">${item.notes ?? ''}</textarea></div>
         </div>
         <div class="form-actions"><button class="btn small" type="submit">${icon('check')} Save</button>${item.updated_at && item.updated_at !== item.created_at ? html`<span class="small-print">Updated ${when(item.updated_at)}</span>` : ''}</div>
-      </form>`) : empty('No enquiries yet. They arrive from the sponsor page on dragonconnector.com.')}
+      </form>`) : empty('No enquiries. The sponsor form on dragonconnector.com is closed.')}
     </section>`;
   },
   forms: {
