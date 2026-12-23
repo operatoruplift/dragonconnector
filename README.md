@@ -15,10 +15,10 @@
 <img src="https://img.shields.io/badge/PWA-installable%2C_works_offline-EBC76E?style=flat-square&labelColor=0B0B0B" alt="PWA: installable, works offline">
 <img src="https://img.shields.io/badge/backend-Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white&labelColor=0B0B0B" alt="Backend: Supabase">
 <img src="https://img.shields.io/badge/build-none%2C_no_npm_dependencies-9A7624?style=flat-square&labelColor=0B0B0B" alt="No build step and no npm dependencies">
-<img src="https://img.shields.io/badge/tests-75_node%3Atest_%2B_SQL-339933?style=flat-square&logo=nodedotjs&logoColor=white&labelColor=0B0B0B" alt="75 node:test tests and SQL tests">
+<img src="https://img.shields.io/badge/tests-80_node%3Atest_%2B_SQL-339933?style=flat-square&logo=nodedotjs&logoColor=white&labelColor=0B0B0B" alt="80 node:test tests and SQL tests">
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-6F6163?style=flat-square&labelColor=0B0B0B" alt="License: MIT"></a>
 
-<h3>Every step from the waitlist to your demo is a quest.</h3>
+<h3>21 quests from Hatchling to Dragon. The event was canceled; the app stays open.</h3>
 
 <b>Join</b> &nbsp;→&nbsp; <b>Register</b> &nbsp;→&nbsp; <b>Check in</b> &nbsp;→&nbsp; <b>Team up</b> &nbsp;→&nbsp; <b>Submit</b>
 
@@ -37,11 +37,11 @@
 
 <br>
 
-<img src="docs/readme/screens.png" alt="Four phone screens of the app with a fictional builder, An Nguyen. 01, level up: the quest log at level 3, Builder, with 415 of 1,400 XP and the seven levels from Hatchling to Dragon, under the notice that Dragon Connector · Da Nang / 001 has been canceled. 02, find your crew: sample profiles of mobile developers with match scores of 98 and 92 and the reasons, each labelled as a sample profile. 03, ask the Guide: the Dragon Guide answers how XP works, with a link to the quests and five suggested questions. 04, carry your pass: a QR check-in pass with the code DC-7KQ4-M2XP, under the same notice." width="100%">
+<img src="docs/readme/screens.png" alt="Four phone screens of the app with a fictional builder, An Nguyen. 01, level up: the quest log at level 3, Builder, with 415 of 1,400 XP and the seven levels from Hatchling to Dragon, under the notice that Dragon Connector · Da Nang / 001 has been canceled. 02, find your crew: sample profiles of mobile developers with match scores of 98 and 92 and the reasons, each labelled as a sample profile. 03, ask the Guide: the Dragon Guide answers how XP works, with a link to the quests and suggested questions below. 04, carry your pass: a QR check-in pass with the code DC-7KQ4-M2XP, under the same notice." width="100%">
 
 <p align="center"><sub>Captured from a local build on 23 December 2026 with a fictional builder. Nothing was sent to the live project.</sub></p>
 
-**This is the participant app for Dragon Connector · Da Nang / 001, an installable, gamified web app that works offline. The event was canceled: the free two-day hackathon for mobile apps on Solana, planned for 12 and 13 December 2026 in Da Nang, Vietnam, will not go ahead.** The app stays open to look around, with a notice at the top of every screen. Every step of the journey is a quest that earns XP, from the waitlist to registration, onboarding, check-in, finding teammates, messaging and submitting a project. Live services run on Supabase: the waitlist, accounts, builder profiles, messages, teams, submissions and check-in. The plan was for teams of up to 4 people with meals included, projects judged from public GitHub repositories, and every prize paid in VND or goods, never in crypto. Dragon Connector was an independent event; it was not run or endorsed by Solana Mobile. The app says so wherever it matters, and every form says where its data goes.
+**This is the participant app for Dragon Connector · Da Nang / 001, an installable, gamified web app that works offline. The event was canceled: the free two-day hackathon for mobile apps on Solana, planned for 12 and 13 December 2026 in Da Nang, Vietnam, did not take place.** The app stays open to look around, with a notice at the top of every screen, and its other quests still earn XP: building a profile, finding teammates, messaging, reading the guides and seeing what was planned. The event's own steps (the waitlist, registration, check-in and submission) are built, tested and closed; Preview mode opens the last three on one device. Live services run on Supabase: accounts, builder profiles, messages, teams, registration, submissions and check-in. The plan was for teams of up to 4 people with meals included, projects judged from public GitHub repositories, and every prize paid in VND or goods, never in crypto. Dragon Connector was an independent event; it was not run or endorsed by Solana Mobile. The app says so wherever it matters, and every form says where its data goes.
 
 Its facts match the event site at [dragonconnector.com](https://dragonconnector.com) (source: `operatoruplift/da-nang-hackathon-proposal`, a private repository) as of 4 November 2026, and it wears the event's identity, Dragon Connector Brand System v1.0, with the edition line **DA NANG / 001** and the tagline **BUILD. SHIP. CONNECT.** Built by Matt ([RVAClassic](https://x.com/rvaclassic), [Operator Uplift](https://operatoruplift.com)), the event's organizer, on 30 October 2026, and connected to Supabase on 31 October.
 
@@ -72,7 +72,7 @@ Home shows the journey as a path, with the next step in gold. Each step is a que
   </tr>
   <tr valign="top">
     <td><b>1. Waitlist, then registration</b></td>
-    <td>One step to get in. While registration is closed it is the waitlist: name, email, role and track. When the organizers open registration, the step becomes Register: five steps (contact, builder profile, event details, agreements and review), filled in from the waitlist entry, validated as you go and saved as you type.</td>
+    <td>One step to get in, closed because the event was canceled: the app takes no new names, and someone who joined the waitlist still sees their entry and can delete it. For an event that goes ahead it is the waitlist while registration is closed (name, email, role and track), and when the organizers open registration it becomes Register: five steps (contact, builder profile, event details, agreements and review), filled in from the waitlist entry, validated as you go and saved as you type.</td>
     <td>+50<br>+150</td>
   </tr>
   <tr valign="top">
@@ -129,7 +129,7 @@ Registering also counts for the waitlist quest, so builders who arrive after reg
   </tr>
   <tr valign="top">
     <td><b>Preview mode</b></td>
-    <td>Settings unlocks registration, check-in and submission on the device for demos, and fills the Sponsors page with labelled placeholder brands that show where each sponsor package appears. A Preview badge shows while it is on. The preview check-in code is <code>DRAGON-001</code>. Preview registrations, check-ins and submissions are never sent to the organizers; a preview registration waits on the device until registration opens and the builder confirms it.</td>
+    <td>Settings unlocks registration, check-in and submission on the device for demos, and fills the Sponsors page with labelled placeholder brands that show where each sponsor package appears. A Preview badge shows while it is on. The preview check-in code is <code>DRAGON-001</code>. Preview registrations, check-ins and submissions stay on the device and are never sent to the organizers.</td>
   </tr>
   <tr valign="top">
     <td><b>Sample profiles</b></td>
@@ -141,7 +141,7 @@ Registering also counts for the waitlist quest, so builders who arrive after reg
   </tr>
   <tr valign="top">
     <td><b>Prizes, plainly</b></td>
-    <td>The app lists the prize categories (grand, track and named prizes) and says nothing is funded until sponsors commit. Every prize is paid in VND by bank transfer or in goods, never in crypto, and prizes over VND 20 million carry 10% personal income tax, which the payer withholds.</td>
+    <td>The app lists the prize categories that were planned (grand, track and named prizes) and says that no prizes will be awarded. Every prize was to be paid in VND by bank transfer or in goods, never in crypto.</td>
   </tr>
   <tr valign="top">
     <td><b>Independent</b></td>
@@ -153,7 +153,7 @@ Registering also counts for the waitlist quest, so builders who arrive after reg
   </tr>
 </table>
 
-The tests enforce these rules: no prospect names, no "apply now", no screen claiming registration is open while it is closed, no "Solana Mobile" track, fast-track or crypto prize, every sample profile labelled, teams capped at 4, and all user input escaped.
+The tests enforce these rules: no prospect names, no "apply now", no screen that invites people to the canceled event or treats it as still to come, no "Solana Mobile" track, fast-track or crypto prize, every sample profile labelled, teams capped at 4, and all user input escaped.
 
 <br>
 
@@ -167,7 +167,7 @@ The tests enforce these rules: no prospect names, no "apply now", no screen clai
   </tr>
   <tr valign="top">
     <td align="center"><img src="https://img.shields.io/badge/LIVE-34d399?style=for-the-badge" alt="Live"></td>
-    <td>The live services: the waitlist, anonymous accounts, builder profiles, messages, teams, submissions and check-in, in the Supabase project <code>ondistgfpmodesjrharp</code>, hosted in the United States (Ohio), behind row-level security. Accounts need anonymous sign-ins switched on in the Supabase dashboard. Until they are, the app says "Accounts are not switched on yet", the waitlist still works, and everything else stays on the device.</td>
+    <td>The live services: anonymous accounts, builder profiles, messages, teams, registration, submissions and check-in, in the Supabase project <code>ondistgfpmodesjrharp</code>, hosted in the United States (Ohio), behind row-level security. Accounts need anonymous sign-ins switched on in the Supabase dashboard. Until they are, the app says "Accounts are not switched on yet" and everything stays on the device.</td>
     <td><a href="#live-services">Live services</a></td>
   </tr>
   <tr valign="top">
@@ -177,12 +177,12 @@ The tests enforce these rules: no prospect names, no "apply now", no screen clai
   </tr>
   <tr valign="top">
     <td align="center"><img src="https://img.shields.io/badge/CANCELED-D4AF37?style=for-the-badge" alt="Canceled"></td>
-    <td>The event itself. Dragon Connector · Da Nang / 001 was planned for Saturday 12 and Sunday 13 December 2026 and will not go ahead. The schedule, venue, sponsor tiers and prizes in the app describe that plan.</td>
+    <td>The event itself. Dragon Connector · Da Nang / 001 was planned for Saturday 12 and Sunday 13 December 2026 and did not take place. The schedule, venue, sponsor tiers and prizes in the app describe that plan.</td>
     <td><a href="https://dragonconnector.com">The event site</a></td>
   </tr>
   <tr valign="top">
     <td align="center"><img src="https://img.shields.io/badge/CLOSED-9A7624?style=for-the-badge" alt="Closed"></td>
-    <td>Registration, check-in and submission. The event was canceled, so none of them will open. Preview mode still unlocks all three on one device behind a Preview badge, and nothing done in Preview reaches the organizers.</td>
+    <td>The waitlist, registration, check-in and submission. The event was canceled, so none of them will open, whatever the switches in the database say. Preview mode still unlocks the last three on one device behind a Preview badge, and nothing done in Preview reaches the organizers.</td>
     <td><a href="#honest-by-design">Honest by design</a></td>
   </tr>
 </table>
@@ -195,7 +195,7 @@ The tests enforce these rules: no prospect names, no "apply now", no screen clai
   <tr valign="top">
     <td width="33%"><b>Prerequisites</b><br><sub>Node 20 or newer for the tests, and Python 3 for <code>npm start</code> (or any static file server pointed at <code>public/</code>). There are no dependencies to install.</sub></td>
     <td width="33%"><b>Read first</b><br><sub><a href="#honest-by-design">Honest by design</a> before changing any wording, and <a href="#live-services">Live services</a> before touching data: a local copy talks to the live project.</sub></td>
-    <td width="33%"><b>What the checks prove</b><br><sub>75 <code>node:test</code> cases: the quest engine, matching, validation, the Guide and escaping, the event's schedule, tiers and prize policy, every link and screen, the PWA files, the live services against an in-memory Supabase, and HQ. <code>npm run test:db</code> runs the migrations and HQ's SQL tests on a throwaway PostgreSQL.</sub></td>
+    <td width="33%"><b>What the checks prove</b><br><sub>80 <code>node:test</code> cases: the quest engine, matching, validation, the Guide and escaping, the event's schedule, tiers and prize policy, every link and screen, the PWA files, the live services against an in-memory Supabase, and HQ. <code>npm run test:db</code> runs the migrations and HQ's SQL tests on a throwaway PostgreSQL.</sub></td>
   </tr>
 </table>
 
@@ -219,6 +219,7 @@ The tests cover the quest engine, the store, matching, validation, the Dragon Gu
 
 - the schedule is two days, Saturday 12 and Sunday 13 December 2026, daytime only, with 795 build minutes, code freeze at 16:00 on Sunday, submissions closing at 16:30 and demos at 16:45, and the sponsor tiers and prize policy match the event site;
 - the event is independent: no "Solana Mobile" track, no fast-track prize and no crypto payouts, and teams stop at 4;
+- no screen invites anyone to the canceled event or treats it as still to come, its own steps stay closed on any day, and the app takes no waitlist entries;
 - every in-app link leads somewhere, and the PWA manifest and icons are valid;
 - every screen renders for a new and a busy builder, in every connection state, without turning anything another builder wrote into markup.
 
@@ -240,16 +241,17 @@ npm run test:db   # needs PostgreSQL 15 or newer installed locally; never touche
 
 Edit [`public/src/data/event.js`](public/src/data/event.js):
 
+- **Canceled:** `EVENT.canceled` is `true`. It closes the waitlist, registration, check-in and submissions whatever the organizers' switches say, and adds the cancellation to everyone's announcements. The wording on every screen, here and in `content.js`, says what was planned, so an event that goes ahead needs `false` and its own wording.
 - **The dates and programme:** `EVENT` and `FORMATS` (one format, `A`, with a day for each date).
 - **Tracks, judging and prizes:** `TRACKS`, `JUDGING` and `PRIZES`.
 - **Sponsor tiers:** `PACKAGES`, with the same tiers and amounts as the event site.
 - **FAQ:** `FAQS`.
-- **Opening a step:** the organizers' switches in the database decide (see [HQ](#hq-run-the-event)). `GATES` holds the fallback the app uses before it has heard from the server.
+- **Opening a step:** for an event that goes ahead, the organizers' switches in the database decide (see [HQ](#hq-run-the-event)). `GATES` holds the fallback the app uses before it has heard from the server.
 - **An external registration page:** `INTEGRATIONS.registrationUrl`, if registration moves elsewhere. Once registration is open, the registration screen links to it.
 
 Then run `npm run precache` and `npm test`. The content tests check the schedules still add up.
 
-Some tests pin today's state on purpose: the fallback `GATES.registration.open` is `false`, `INTEGRATIONS.registrationUrl` is `null` and `SPONSORS` is empty. Changing one fails `npm test`, and so the Vercel build, until the tests that pin it change in the same commit: `tests/content.test.mjs` in every case, and `tests/engine.test.mjs` when the Dragon Guide's answers about registration or sponsors change. Opening registration in the database needs no code change.
+Some tests pin today's state on purpose: `EVENT.canceled` is `true`, the fallback `GATES.registration.open` is `false`, `INTEGRATIONS.registrationUrl` is `null` and `SPONSORS` is empty. Changing one fails `npm test`, and so the Vercel build, until the tests that pin it change in the same commit: `tests/content.test.mjs` in every case, and `tests/engine.test.mjs` when the Dragon Guide's answers about registration or sponsors change. While `EVENT.canceled` is `true`, opening registration in the database opens nothing in the app.
 
 <br>
 
@@ -261,7 +263,7 @@ Builders use anonymous accounts, so an account is a browser: there is no passwor
 
 ### One-time settings in the Supabase dashboard
 
-- **Allow anonymous sign-ins:** Authentication → Sign In / Providers. Until this is on, the waitlist still works but accounts cannot be created. The app says "Accounts are not switched on yet" and keeps everything else on the device.
+- **Allow anonymous sign-ins:** Authentication → Sign In / Providers. Until this is on, accounts cannot be created. The app says "Accounts are not switched on yet" and keeps everything on the device.
 - **Rate limit for anonymous sign-ins:** Authentication → Rate Limits. Raise it before the event. The default allows about 30 new accounts per hour from one IP address, and a venue's Wi-Fi often shares one.
 - Consider CAPTCHA protection (Authentication → Attack Protection) if the app is promoted widely.
 
@@ -295,7 +297,7 @@ The Table Editor and the SQL editor bypass row-level security, so organizers can
   insert into announcements (body) values ('Doors open at 08:30.');
   ```
 
-- **Open a step:**
+- **Open a step** (the app ignores the first three while `EVENT.canceled` is `true`):
 
   ```sql
   update event_settings set registration_open = true where id;  -- also check_in_open, submissions_open, judging_open
@@ -363,8 +365,8 @@ The Vercel project `dragonconnectorapp` deploys `main` to https://dragonconnecto
 | `public/sw.js`, `public/precache.js` | The service worker and its generated file list (HQ is left out) |
 | `supabase/migrations/` | The database: tables, row-level security policies and functions, in the order they were applied |
 | `supabase/tests/` | SQL tests for HQ, and a stand-in for Supabase so the migrations run on a plain PostgreSQL |
-| `scripts/` | `build-precache.mjs` (the cache list), `render-assets.cjs` (icons and install screenshots) and `test-database.sh` (the migrations and SQL tests on a throwaway PostgreSQL) |
-| `tests/` | The 75 `node:test` cases, `fake-supabase.mjs`, an in-memory stand-in for the parts of supabase-js the app uses, and `hq-fixture.mjs`, a sample event for HQ's tests |
+| `scripts/` | `build-precache.mjs` (the cache list), `render-assets.cjs` (icons, install screenshots and the link preview) and `test-database.sh` (the migrations and SQL tests on a throwaway PostgreSQL) |
+| `tests/` | The 80 `node:test` cases, `fake-supabase.mjs`, an in-memory stand-in for the parts of supabase-js the app uses, `hq-fixture.mjs`, a sample event for HQ's tests, and `going-ahead.mjs`, which tests the closed steps as if the event had gone ahead |
 | `docs/readme/` | The images in this README |
 
 </details>

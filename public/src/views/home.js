@@ -1,48 +1,55 @@
 import { html } from '../lib/html.js';
 import { icon } from '../lib/icons.js';
 import { BADGES, QUESTS, earnedBadges, levelFor, nextQuest, xpOf } from '../lib/game.js';
-import { checkInOpen, formatOf, officialRegistrationOpen, registrationOpen, submissionsOpen } from '../lib/gates.js';
-import { countdown, eventWindow } from '../lib/time.js';
+import { checkInOpen, formatOf, registrationOpen, submissionsOpen } from '../lib/gates.js';
 import { EVENT } from '../data/event.js';
 import { connectCard, liveMode } from './common.js';
 
-// The participant journey, in the order people move through it. Getting in is one step: the waitlist
-// until registration opens (or preview mode unlocks it), then registration.
+// The participant journey, in the order people were to move through it. Getting in is one step: the
+// waitlist, or registration once it opens (or preview mode unlocks it).
 export const JOURNEY = [
-  { id: 'waitlist', title: 'Join the waitlist', detail: 'Hear first when registration opens. Your details carry over.', route: 'waitlist', quest: 'waitlist', show: (state) => !registrationOpen(state) },
-  { id: 'register', title: 'Register', detail: 'Confirm your place. Your waitlist details are filled in.', route: 'register', quest: 'register', show: (state) => registrationOpen(state) },
+  { id: 'waitlist', title: 'The waitlist', detail: 'If you joined it, your entry is here to see or delete.', route: 'waitlist', quest: 'waitlist', gate: 'waitlist', show: (state) => !registrationOpen(state) },
+  { id: 'register', title: 'Register', detail: 'The form builders were to fill in.', route: 'register', quest: 'register', show: (state) => registrationOpen(state) },
   { id: 'onboard', title: 'Onboard and take the tour', detail: 'Learn the app and build your profile.', action: 'start-tour', quest: 'tour' },
-  { id: 'checkin', title: 'Check in at the venue', detail: 'Show your pass from 08:30 on Saturday.', route: 'checkin', quest: 'checkin', gate: 'checkin', opens: 'Opens Saturday 12 December' },
+  { id: 'checkin', title: 'Check in at the venue', detail: 'A pass with a QR code for the check-in desk.', route: 'checkin', quest: 'checkin', gate: 'checkin' },
   { id: 'team', title: 'Find teammates', detail: 'Match on skills, tracks and goals.', route: 'team', quest: 'team' },
   { id: 'connect', title: 'Message your crew', detail: 'Send an intro and plan together.', route: 'inbox', quest: 'intro' },
-  { id: 'submit', title: 'Submit your project', detail: 'Ship before code freeze.', route: 'submit', quest: 'submit', gate: 'submit', opens: 'Opens Sunday 13 December' },
+  { id: 'submit', title: 'Submit your project', detail: 'You can still write one up as a draft.', route: 'submit', quest: 'submit', gate: 'submit' },
 ];
 
+// The event's own steps, and when each is closed.
+const CLOSED = {
+  waitlist: () => EVENT.canceled,
+  checkin: (state, now) => !checkInOpen(state, now),
+  submit: (state, now) => !submissionsOpen(state, now),
+};
+const isLocked = (state, step, now) => !state.quests[step.quest] && Boolean(CLOSED[step.gate]?.(state, now));
+
 const EXPLORE = [
-  { route: 'schedule', icon: 'calendar', title: 'Schedule', detail: 'Both days, hour by hour', quest: 'plan' },
+  { route: 'schedule', icon: 'calendar', title: 'Schedule', detail: 'Both days, as planned', quest: 'plan' },
   { route: 'quests', icon: 'quest', title: 'Quests & tasks', detail: 'Every XP reward in one list' },
   { route: 'guides', icon: 'book', title: 'Guides', detail: 'Tracks, teams and demos', quest: 'all-guides' },
   { route: 'docs', icon: 'doc', title: 'Docs', detail: 'Rules, conduct and FAQ', quest: 'rules' },
-  { route: 'requirements', icon: 'checklist', title: 'Requirements', detail: 'What to bring and set up', quest: 'checklist' },
-  { route: 'map', icon: 'map', title: 'Venue map', detail: 'Find your way around', quest: 'map' },
-  { route: 'prizes', icon: 'trophy', title: 'Prize pool', detail: 'Planned prizes and judging', quest: 'prizes' },
-  { route: 'sponsors', icon: 'handshake', title: 'Sponsors', detail: 'The partner programme', quest: 'sponsors' },
+  { route: 'requirements', icon: 'checklist', title: 'Requirements', detail: 'What builders were to bring', quest: 'checklist' },
+  { route: 'map', icon: 'map', title: 'Venue map', detail: 'How the room was to work', quest: 'map' },
+  { route: 'prizes', icon: 'trophy', title: 'Prize plan', detail: 'Planned prizes and judging', quest: 'prizes' },
+  { route: 'sponsors', icon: 'handshake', title: 'Sponsors', detail: 'The tiers, as planned', quest: 'sponsors' },
 ];
 
 export const journeyFor = (state) => JOURNEY.filter((step) => step.show?.(state) ?? true);
 
 function journeyStep(state, step, index, current, ctx) {
   const done = Boolean(state.quests[step.quest]);
-  const locked = !done && ((step.gate === 'checkin' && !checkInOpen(state, ctx.now())) || (step.gate === 'submit' && !submissionsOpen(state, ctx.now())));
+  const locked = isLocked(state, step, ctx.now());
   const status = done ? 'done' : locked ? 'locked' : step.id === current ? 'current' : '';
   const quest = QUESTS.find((item) => item.id === step.quest);
   const cta = step.action
     ? html`<button type="button" class="btn small${status === 'current' ? ' primary' : ''}" data-action="${step.action}">${done ? 'Replay the tour' : 'Start the tour'}</button>`
-    : html`<a class="btn small${status === 'current' ? ' primary' : ''}" href="#/${step.route}">${done ? 'Open' : locked ? 'Preview' : 'Go'} ${icon('arrow')}</a>`;
+    : html`<a class="btn small${status === 'current' ? ' primary' : ''}" href="#/${step.route}">${done || locked ? 'Open' : 'Go'} ${icon('arrow')}</a>`;
   return html`<li class="step ${status}">
     <span class="node">${done ? icon('check') : locked ? icon('lock') : String(index + 1).padStart(2, '0')}</span>
     <div class="step-body">
-      <div class="row"><span class="step-title">${step.title}</span>${done ? html`<span class="pill done">Done</span>` : html`<span class="xp">+${quest.xp} XP</span>`}${locked ? html`<span class="pill">${step.opens}</span>` : ''}</div>
+      <div class="row"><span class="step-title">${step.title}</span>${done ? html`<span class="pill done">Done</span>` : html`<span class="xp">+${quest.xp} XP</span>`}${locked ? html`<span class="pill">Closed</span>` : ''}</div>
       <p class="muted">${step.detail}</p>
       <div class="row">${cta}</div>
     </div>
@@ -55,17 +62,15 @@ export default {
     const xp = xpOf(state);
     const level = levelFor(xp);
     const format = formatOf(state);
-    const when = eventWindow(format);
-    const until = countdown(ctx.now(), when.start);
     const done = QUESTS.filter((quest) => state.quests[quest.id]).length;
     const badges = earnedBadges(state);
     const journey = journeyFor(state);
-    const current = journey.find((step) => !state.quests[step.quest])?.id;
+    const current = journey.find((step) => !state.quests[step.quest] && !isLocked(state, step, ctx.now()))?.id;
     const next = nextQuest(state);
     const name = state.profile.name.trim().split(/\s+/)[0];
     return html`<section class="view">
       <header class="view-head"><p class="eyebrow">${EVENT.edition} · ${EVENT.status}</p><h1 tabindex="-1">${name ? `Welcome back, ${name}` : 'Your quest begins'}</h1>
-        <p class="lede">${EVENT.promise} Every step from the waitlist to your demo is a quest. Complete them to earn XP and level up.</p></header>
+        <p class="lede">The event was canceled, so its own steps are closed. The rest of the app is open, and its quests still earn XP.</p></header>
 
       <div class="hero" data-tour="level">
         <div class="hero-top">
@@ -81,9 +86,9 @@ export default {
 
       <div class="grid cols-2">
         <div class="card">
-          <div class="card-head"><p class="eyebrow">The dates</p><span class="pill">Free · meals included</span></div>
+          <div class="card-head"><p class="eyebrow">What was planned</p><span class="pill">Canceled</span></div>
           <h2>${format.dateLabel}</h2>
-          <p class="muted">${!until.past ? `${until.days} days to go.` : ctx.now() < when.end ? 'The event is under way.' : 'The event has ended.'} Two days in ${EVENT.venue.city}, ${format.hours}. Planned venue: ${EVENT.venue.name}, confirmed with registration.</p>
+          <p class="muted">A free, two-day hackathon in ${EVENT.venue.city}, ${format.hours}. It was canceled and did not take place.</p>
           <div class="row"><a class="btn small" href="#/schedule">${icon('calendar')} Schedule</a><a class="btn small ghost" href="#/docs/faq">Questions</a></div>
         </div>
         ${next ? html`<div class="card accent" data-tour="next">
@@ -91,11 +96,13 @@ export default {
           <h2>${next.title}</h2>
           ${next.hint ? html`<p class="muted">${next.hint}</p>` : html`<p class="muted">Stage: ${next.phase}</p>`}
           <div class="row">${next.id === 'tour' ? html`<button type="button" class="btn primary small" data-action="start-tour">Start the tour</button>` : html`<a class="btn primary small" href="#/${next.route}">Start ${icon('arrow')}</a>`}</div>
-        </div>` : html`<div class="card accent"><p class="eyebrow">All quests complete</p><h2>Legendary.</h2><p class="muted">You have done everything the app can track. See you on the build floor.</p></div>`}
+        </div>` : done === QUESTS.length
+          ? html`<div class="card accent"><p class="eyebrow">All quests complete</p><h2>Legendary.</h2><p class="muted">You have done everything the app can track.</p></div>`
+          : html`<div class="card accent"><p class="eyebrow">Every open quest is done</p><h2>Nicely done.</h2><p class="muted">The rest belong to the event, which was canceled. Preview mode in <a href="#/settings">Settings</a> lets you try them on this device.</p></div>`}
       </div>
 
-      ${officialRegistrationOpen(state) ? '' : html`<p class="notice"><strong>Registration is not open yet.</strong> Join the waitlist to hear first when it opens: your details carry over.</p>`}
-      ${liveMode(state, ctx) === 'device' ? connectCard() : ''}
+      ${state.waitlist && EVENT.canceled ? html`<p class="notice"><strong>You joined the waitlist.</strong> The event was canceled, so there is nothing more to do. You can <a href="#/waitlist">see or delete your entry</a>.</p>` : ''}
+      ${!EVENT.canceled && liveMode(state, ctx) === 'device' ? connectCard() : ''}
 
       <section class="card" aria-labelledby="journey-title" data-tour="journey">
         <div class="card-head"><h2 id="journey-title">Your journey</h2><span class="small-print">${journey.filter((step) => state.quests[step.quest]).length} of ${journey.length} steps</span></div>

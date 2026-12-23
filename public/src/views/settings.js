@@ -24,7 +24,7 @@ function connectionCard(state, ctx) {
   if (mode === 'local') return '';
   if (mode === 'device') return connectCard();
   const [label, text] = mode === 'guest'
-    ? ['Limited', `${ctx.backend.problem() || 'Accounts are not available right now.'} The waitlist still works; everything else stays on this device until accounts are available.`]
+    ? ['Limited', `${ctx.backend.problem() || 'Accounts are not available right now.'} Everything stays on this device until accounts are available.`]
     : CONNECTION[mode];
   return html`<div class="card">
     <div class="card-head"><h2>Connection</h2><span class="pill${mode === 'live' ? ' done' : ''}">${label}</span></div>
@@ -40,12 +40,12 @@ export default {
       ${connectionCard(state, ctx)}
       <div class="card">
         <div class="card-head"><h2>Install the app</h2>${questTag(state, 'install')}</div>
-        <p class="muted">Installed, Dragon Connector opens full screen and works offline, so your check-in pass is ready even with weak venue Wi-Fi.</p>
+        <p class="muted">Installed, Dragon Connector opens full screen and works offline.</p>
         ${installCard(state, ctx)}
       </div>
       <div class="card">
         <h2>Preview mode</h2>
-        <p class="muted">Registration, check-in and submission open later. Preview mode unlocks them on this device so organizers and builders can try the full journey, and fills the Sponsors page with example placements. Preview check-ins and submissions are not sent to the organizers.</p>
+        <p class="muted">Registration, check-in and submission are closed because the event was canceled. Preview mode opens them on this device, so you can see how each step was to work, and fills the Sponsors page with example placements. Preview check-ins and submissions are not sent to the organizers.</p>
         <label class="option"><input type="checkbox" data-action="preview" ${state.preview ? 'checked' : ''}><span><strong>Preview closed steps</strong><small>Shows a Preview badge at the top while it is on.</small></span></label>
       </div>
       <div class="card">
@@ -60,7 +60,7 @@ export default {
       </div>
       <div class="card">
         <h2>About</h2>
-        <p class="muted">${EVENT.name} app ${APP_VERSION} · content updated ${EVENT.contentUpdated}. ${EVENT.status}. ${EVENT.independence}</p>
+        <p class="muted">${EVENT.name} app ${APP_VERSION} · content updated ${EVENT.contentUpdated}. The event was canceled. ${EVENT.independence}</p>
         <p class="small-print">${SERVICES ? `Live services: Supabase, hosted in ${INTEGRATIONS.supabase.region}, through supabase-js (MIT License). ` : ''}Fonts: Oxanium, Space Grotesk and IBM Plex Mono under the SIL Open Font License. QR codes: qrcode-generator by Kazuhiko Arase, MIT License. "QR Code" is a registered trademark of DENSO WAVE INCORPORATED.</p>
         <div class="row"><a class="btn small" href="${EVENT.siteUrl}" target="_blank" rel="noopener noreferrer">Visit the event site ${icon('external')}</a></div>
       </div>

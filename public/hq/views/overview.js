@@ -21,7 +21,7 @@ export default {
       ${state.accountsOn === false ? accountsNotice() : ''}
 
       <div class="kpis">
-        ${tile('Waitlist', numbers.waitlist, 'Hear first when registration opens', '#/people?filter=waitlist')}
+        ${tile('Waitlist', numbers.waitlist, 'Signed up to hear about registration', '#/people?filter=waitlist')}
         ${tile('Registered', numbers.registered, numbers.unconfirmed ? `${numbers.unconfirmed} not confirmed yet` : 'Confirmed registrations', '#/people?filter=registered')}
         ${tile('Checked in', numbers.checkedIn, `of ${numbers.registered + numbers.unconfirmed} registered`, '#/door')}
         ${tile('Teams', numbers.teams, `${numbers.withoutTeam} registered without a team`, '#/teams')}

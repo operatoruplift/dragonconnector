@@ -6,7 +6,8 @@ import { EVENT, FORMATS } from '../data/event.js';
 import { head, questTag } from './common.js';
 
 const TYPES = { arrival: 'Arrival', ceremony: 'Ceremony', build: 'Build', meal: 'Meal', submission: 'Submission', judging: 'Judging', demo: 'Demos', checkpoint: 'Checkpoint' };
-// The day shown: the one the person picked, else today during the event, else the first day.
+// The day shown: the one the person picked, else today during the event, else the first day. A canceled
+// event has no today: nothing is marked as past, now or next.
 const view = { day: null, mine: false };
 
 export default {
@@ -14,18 +15,18 @@ export default {
   render(state, params, ctx) {
     const format = formatOf(state);
     const now = ctx.now();
-    const today = format.days.findIndex((day) => day.date === ictDate(now));
+    const today = EVENT.canceled ? -1 : format.days.findIndex((day) => day.date === ictDate(now));
     const dayIndex = Math.min(view.day ?? Math.max(today, 0), format.days.length - 1);
     const day = format.days[dayIndex];
     const upcoming = day.sessions.find((session) => instant(day.date, session.start) > now);
     const sessions = day.sessions.filter((session) => !view.mine || state.bookmarks.includes(session.id));
     return html`<section class="view">
-      ${head('Explore', 'Schedule', `Both days, from check-in to awards. All times are ${EVENT.timezoneLabel}.`)}
+      ${head('Explore', 'Schedule', `Both days as they were planned, from check-in to awards. The event was canceled. All times are ${EVENT.timezoneLabel}.`)}
       <div class="card">
         <div class="card-head"><p class="eyebrow">${format.short} · ${EVENT.venue.city}</p>${questTag(state, 'plan')}</div>
         <h2>${format.dateLabel}</h2>
-        <p class="muted">${format.note} ${format.buildLabel} in all. Breakfast and lunch are included on both days, and dinner on Saturday.</p>
-        <span class="pill">Venue confirmed with registration</span>
+        <p class="muted">${format.note} ${format.buildLabel} in all, with breakfast and lunch on both days and dinner on Saturday.</p>
+        <p><span class="pill">Canceled</span></p>
       </div>
       <div class="row">
         ${format.days.length > 1 ? html`<div class="segmented" role="tablist" aria-label="Day">${format.days.map((item, index) => html`<button type="button" role="tab" data-action="day" data-index="${index}" aria-selected="${index === dayIndex}">${item.label.split(' · ')[0]}${index === today ? ' · today' : ''}</button>`)}</div>` : ''}
@@ -33,7 +34,7 @@ export default {
       </div>
       <h2>${day.label}</h2>
       ${sessions.length ? html`<ol class="sessions">${sessions.map((session) => {
-        const status = sessionState(now, day.date, session, upcoming?.id);
+        const status = EVENT.canceled ? 'planned' : sessionState(now, day.date, session, upcoming?.id);
         const saved = state.bookmarks.includes(session.id);
         return html`<li class="session ${session.type} ${status === 'now' ? 'now' : status === 'past' ? 'past' : ''}">
           <span class="time">${session.start}–${session.end}${status === 'now' ? html`<br><span class="pill done">Now</span>` : status === 'next' && today === dayIndex ? html`<br><span class="pill gold">Next</span>` : ''}</span>

@@ -1,6 +1,6 @@
 import { html } from '../lib/html.js';
 import { icon } from '../lib/icons.js';
-import { submissionsOpen, formatOf } from '../lib/gates.js';
+import { submissionsOpen } from '../lib/gates.js';
 import { SUBMISSION_CHECKS, splitList, validateSubmission } from '../lib/validate.js';
 import { GATES, TRACKS } from '../data/event.js';
 import { SERVICES, errorSummary, field, head, previewNotice, questTag, readForm, showErrors, syncNote, trackTitle } from './common.js';
@@ -39,8 +39,7 @@ export default {
     const submission = state.submission;
     const data = submission.data;
     const open = submissionsOpen(state, ctx.now());
-    const format = formatOf(state);
-    const intro = head('Step 07 · At the event', 'Submit your project', `Draft your submission any time. Final submission opens on Sunday 13 December and closes at ${format.submissionsClose}. Code freezes at ${format.codeFreeze}.`);
+    const intro = head('Step 07 · At the event', 'Submit your project', 'The form teams were to submit with. You can still write up a project as a draft.');
     if (submission.status === 'submitted' && params[0] !== 'edit') {
       return html`<section class="view">${intro}
         <div class="card accent">
@@ -48,8 +47,8 @@ export default {
           <h2>${data.name}</h2>
           ${summary(state, data)}
           <p class="small-print">Submitted ${new Date(submission.submittedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}. ${submission.preview
-            ? 'This was a preview, so it stays on this device. Submit again once submissions open.'
-            : SERVICES ? syncNote(state, ctx) : 'Saved on this device; the official submission platform will be announced with the rules.'}</p>
+            ? 'This was a preview, so it stays on this device.'
+            : SERVICES ? syncNote(state, ctx) : 'Saved on this device.'}</p>
           <div class="form-actions"><a class="btn primary" href="#/guides/demo">Prepare your demo ${icon('arrow')}</a><a class="btn" href="#/submit/edit">Update submission</a></div>
         </div>
       </section>`;
@@ -65,7 +64,7 @@ export default {
         ${field('track', 'Track', html`<select id="f-track" name="track"><option value="">Choose a track</option>${TRACKS.map((track) => html`<option value="${track.id}" ${data.track === track.id ? 'selected' : ''}>${track.title}</option>`)}</select>`)}
         ${field('description', 'Description', html`<textarea id="f-description" name="description" maxlength="2000" rows="6">${data.description ?? ''}</textarea>`, { hint: 'The problem, who it is for and what works today. At least 50 characters.' })}
         ${field('stack', 'Built with (optional)', html`<input class="input" id="f-stack" name="stack" value="${(data.stack ?? []).join(', ')}">`, { hint: 'Comma-separated, for example: Kotlin, Anchor, Mobile Wallet Adapter.' })}
-        ${field('solana', 'Solana or partner integration (optional)', html`<textarea id="f-solana" name="solana" maxlength="800" rows="3">${data.solana ?? ''}</textarea>`, { hint: 'What runs on-chain or uses a partner tool. Judges score integration out of 25.' })}
+        ${field('solana', 'Solana or partner integration (optional)', html`<textarea id="f-solana" name="solana" maxlength="800" rows="3">${data.solana ?? ''}</textarea>`, { hint: 'What runs on-chain or uses a partner tool.' })}
         ${field('repo', 'Repository link', html`<input class="input" id="f-repo" name="repo" type="url" inputmode="url" placeholder="https://github.com/team/project" value="${data.repo ?? ''}">`)}
         ${field('video', 'Demo video link (optional)', html`<input class="input" id="f-video" name="video" type="url" inputmode="url" value="${data.video ?? ''}">`, { hint: 'A backup in case the live demo has network trouble.' })}
         ${field('live', 'Live demo link (optional)', html`<input class="input" id="f-live" name="live" type="url" inputmode="url" value="${data.live ?? ''}">`)}
@@ -109,7 +108,7 @@ export default {
       const data = readSubmission(form);
       if (!submissionsOpen(state, ctx.now())) {
         showErrors(form, {});
-        ctx.toast(`${GATES.submissions.note} Your draft is saved.`, { title: 'Not open yet' });
+        ctx.toast(`${GATES.submissions.note} Your draft is saved.`, { title: 'Submissions are closed' });
         ctx.store.update((draft) => { draft.submission.data = data; if (draft.submission.status === 'empty' && data.name) draft.submission.status = 'draft'; });
         return;
       }

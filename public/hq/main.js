@@ -3,7 +3,7 @@
 import { html } from '../src/lib/html.js';
 import { icon } from '../src/lib/icons.js';
 import { toast } from '../src/lib/ui.js';
-import { INTEGRATIONS } from '../src/data/event.js';
+import { EVENT, INTEGRATIONS } from '../src/data/event.js';
 import { createApi } from './api.js';
 import { ROLE_LABEL, SWITCHES, ago, stats } from './model.js';
 import overview from './views/overview.js';
@@ -146,7 +146,8 @@ const GLOBAL_ACTIONS = {
   async switch(button) {
     const on = button.dataset.on === 'true';
     const item = SWITCHES.find((entry) => entry.id === button.dataset.setting);
-    if (item.id === 'registration_open' && on && !confirm('Open registration? Builders can register in the app straight away, and their Waitlist step becomes Register.')) return;
+    const asks = EVENT.canceled ? 'Open registration? The event was canceled, so the builder app keeps registration closed either way.' : 'Open registration? Builders can register in the app straight away, and their Waitlist step becomes Register.';
+    if (item.id === 'registration_open' && on && !confirm(asks)) return;
     button.disabled = true;
     await ctx.run(() => api.setSwitch(item.id, on), `${item.title} is ${on ? 'open' : 'closed'}.`);
     render({ force: true });

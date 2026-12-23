@@ -12,23 +12,10 @@ export const toMinutes = (time) => Number(time.slice(0, 2)) * 60 + Number(time.s
 
 export const instant = (date, time) => Date.parse(`${date}T${time}:00+07:00`);
 
-export function eventWindow(format) {
-  const first = format.days[0];
-  const last = format.days.at(-1);
-  return { start: instant(first.date, first.sessions[0].start), end: instant(last.date, last.sessions.at(-1).end) };
-}
-
 export const isEventDay = (now, format) => format.dates.includes(ictDate(now));
 
 /** The last day of the event, when code freezes and final submissions are due. */
 export const isFinalDay = (now, format) => ictDate(now) === format.dates.at(-1);
-
-export function countdown(now, target) {
-  const ms = target - now;
-  if (ms <= 0) return { past: true, days: 0, hours: 0, minutes: 0 };
-  const minutes = Math.floor(ms / 60000);
-  return { past: false, days: Math.floor(minutes / 1440), hours: Math.floor((minutes % 1440) / 60), minutes: minutes % 60 };
-}
 
 /** Where a session sits relative to now: 'past', 'now', 'next' or 'later'. */
 export function sessionState(now, date, session, nextId) {

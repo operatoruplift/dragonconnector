@@ -8,6 +8,7 @@ import { niceMax } from '../public/hq/charts.js';
 import { sheetErrors, sheetTotal } from '../public/hq/views/score.js';
 import { JUDGING } from '../public/src/data/event.js';
 import { passUrl } from '../public/src/views/checkin.js';
+import { INVITES } from './going-ahead.mjs';
 
 const names = ['overview', 'people', 'teams', 'projects', 'judging', 'score', 'door', 'inbox', 'announcements', 'sponsors', 'crew', 'event'];
 const views = Object.fromEntries(await Promise.all(names.map(async (name) => [name, (await import(`../public/hq/views/${name}.js`)).default])));
@@ -100,6 +101,8 @@ test('every HQ page renders for its roles, with and without data, and never rend
       const out = String(views[name].render(state, params, ctx));
       assert.match(out, /<h1[ >]/, `${name}/${params.join('/')}`);
       assert.doesNotMatch(out, /<img src=x/, `${name}/${params.join('/')} escapes`);
+      // Announcements shows what the organizers posted at the time, so only HQ's own wording is held to this.
+      if (name !== 'announcements') assert.doesNotMatch(out.replace(/<[^>]+>/g, ' '), INVITES, `${name}/${params.join('/')}`);
     }
   }
   for (const projects of [sampleProjects({ hostile: true }), sampleProjects({ open: false }), null]) {
@@ -126,6 +129,7 @@ test('pages show what each role may see', () => {
   assert.match(desk, /data-action="check-in"/);
   assert.doesNotMatch(desk, /Undo check-in/, 'only organizers undo');
   assert.match(String(views.overview.render(organizer(), [], ctx)), /Builder accounts are switched off/);
+  assert.match(String(views.event.render(organizer(), [], ctx)), /The event was canceled\.<\/strong> The builder app keeps the waitlist, registration, check-in and submissions closed/);
   const people_ = String(views.people.render(organizer(), [], ctx));
   assert.match(people_, /Not confirmed/);
   assert.match(String(views.crew.render(organizer(), [], ctx)), /HQ-ABCD|Create their code/);

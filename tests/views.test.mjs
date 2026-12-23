@@ -6,6 +6,7 @@ import { checkInOpen, submissionsOpen } from '../public/src/lib/gates.js';
 import { seedThreads } from '../public/src/data/threads.js';
 import { GUIDES, DOCS } from '../public/src/data/content.js';
 import { SAMPLE_PROFILES } from '../public/src/data/people.js';
+import { goingAhead, INVITES } from './going-ahead.mjs';
 
 const views = Object.fromEntries(await Promise.all(['home', 'waitlist', 'register', 'profile', 'checkin', 'team', 'inbox', 'submit', 'quests', 'schedule', 'guides', 'docs', 'requirements', 'map', 'prizes', 'sponsors', 'settings', 'more']
   .map(async (name) => [name, (await import(`../public/src/views/${name}.js`)).default])));
@@ -71,16 +72,55 @@ test('nothing a builder types is rendered as markup', () => {
   assert.match(team, /&lt;img src=x onerror=alert\(1\)&gt;/);
 });
 
-test('while registration is closed, no screen says it is open or asks people to apply', () => {
-  for (const make of [fresh, busy]) {
-    for (const [name, ...params] of pages) {
-      const out = String(views[name].render(make(), params, ctx(before)));
-      assert.doesNotMatch(out, /registration is open|apply now/i, `${name}/${params.join('/')}`);
+test('no screen invites people to the canceled event, or treats it as still to come', () => {
+  const previewing = () => ({ ...busy(), preview: true });
+  const switchedOn = () => ({ ...busy(), eventSettings: { registrationOpen: true, checkInOpen: true, submissionsOpen: true } });
+  for (const make of [fresh, busy, connected, previewing, switchedOn]) {
+    for (const now of [before, eventDay, after]) {
+      for (const [name, ...params] of livePages) {
+        const where = `${name}/${params.join('/')}`;
+        const text = String(views[name].render(make(), params, live(now))).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+        assert.doesNotMatch(text, INVITES, where);
+        assert.doesNotMatch(text, /registration is open|apply now/i, where);
+      }
     }
   }
 });
 
-test('gated steps stay closed before the event unless preview mode is on', () => {
+test('the event\'s own steps are closed on every day, whatever the switches say, unless preview mode is on', () => {
+  const state = fresh();
+  state.eventSettings = { registrationOpen: true, checkInOpen: true, submissionsOpen: true };
+  for (const now of [before, eventDay, sunday, after]) for (const open of [checkInOpen, submissionsOpen]) {
+    assert.equal(open(state, now), false);
+    assert.equal(open({ ...state, eventSettings: null }, now), false);
+    assert.equal(open({ ...state, preview: true }, now), true);
+  }
+  assert.match(String(views.checkin.render(state, [], ctx(eventDay))), /<button class="btn primary" type="submit" disabled>/);
+  const register = String(views.register.render(state, [], ctx(before)));
+  assert.match(register, /The event was canceled, so registration is closed\./);
+  assert.doesNotMatch(register, /data-form="step"|Complete registration/, 'no form to fill in');
+  state.preview = true;
+  assert.match(String(views.checkin.render(state, [], ctx(before))), /Preview mode: use DRAGON-001/);
+  assert.match(String(views.register.render(state, [], ctx(before))), /this form stays on this device and nothing is sent/);
+});
+
+test('the waitlist takes no new names, and anyone on it can still see and delete their entry', async () => {
+  const page = (state, ...params) => String(views.waitlist.render(state, params, ctx(after)));
+  for (const params of [[], ['edit']]) {
+    assert.match(page(fresh(), ...params), /There is nothing to join/);
+    assert.doesNotMatch(page(fresh(), ...params) + page(busy(), ...params), /<form|data-form|data-action="send"/);
+  }
+  const mine = page(busy());
+  assert.match(mine, /a@b\.co/);
+  assert.match(mine, /was not sent to the organizers/);
+  assert.match(mine, /data-action="leave"/);
+  assert.match(page({ ...busy(), waitlist: { ...busy().waitlist, sent: true } }), /The organizers have this entry\./);
+  let saved = 0;
+  await views.waitlist.forms.join({}, null, { store: { update: () => { saved += 1; } } });
+  assert.equal(saved, 0, 'an old form cannot add a name either');
+});
+
+test('for an event that goes ahead, check-in and submissions open by date', () => goingAhead(() => {
   const state = fresh();
   assert.equal(checkInOpen(state, before), false);
   assert.equal(submissionsOpen(state, before), false);
@@ -90,22 +130,13 @@ test('gated steps stay closed before the event unless preview mode is on', () =>
   assert.equal(submissionsOpen(state, sunday), true);
   assert.equal(checkInOpen(state, after), false);
   assert.equal(submissionsOpen(state, after), false);
-  const checkin = String(views.checkin.render(state, [], ctx(before)));
-  assert.match(checkin, /<button class="btn primary" type="submit" disabled>/);
-  state.preview = true;
-  assert.equal(checkInOpen(state, before), true);
-  assert.match(String(views.checkin.render(state, [], ctx(before))), /Preview mode: use DRAGON-001/);
-  const register = String(views.register.render(fresh(), [], ctx(before)));
-  assert.match(register, /Registration is not open yet/);
-  assert.match(register, /href="#\/waitlist"/);
-  assert.doesNotMatch(register, /data-form="step"|Complete registration/, 'no form until registration opens');
-});
+}));
 
-test('getting in is one step: the waitlist until registration opens, then registration', () => {
+test('getting in is one step: the waitlist, or registration once it is open', () => goingAhead(() => {
   const journey = (state) => String(views.home.render(state, [], ctx(before))).match(/<ol class="journey">[\s\S]*?<\/ol>/)[0];
   const more = (state) => String(views.more.render(state, [], ctx(before)));
   const closed = fresh();
-  assert.match(journey(closed), /Join the waitlist/);
+  assert.match(journey(closed), /href="#\/waitlist"/);
   assert.doesNotMatch(journey(closed), /href="#\/register"|Pre-register/);
   assert.match(more(closed), /href="#\/waitlist"/);
   assert.doesNotMatch(more(closed), /href="#\/register"/);
@@ -113,7 +144,7 @@ test('getting in is one step: the waitlist until registration opens, then regist
   const open = fresh();
   open.eventSettings = { registrationOpen: true, checkInOpen: false, submissionsOpen: false };
   assert.match(journey(open), /href="#\/register"/);
-  assert.doesNotMatch(journey(open), /Join the waitlist/);
+  assert.doesNotMatch(journey(open), /href="#\/waitlist"/);
   assert.match(more(open), /href="#\/register"/);
   assert.match(String(views.waitlist.render(open, [], ctx(before))), /Register instead/, 'new builders skip the waitlist once registration is open');
   assert.match(String(views.register.render(open, [], ctx(before))), /data-form="step"/);
@@ -126,44 +157,45 @@ test('getting in is one step: the waitlist until registration opens, then regist
   assert.match(form, /value="An Nguyen"/);
   assert.match(form, /value="an@example\.com"/);
   for (const page of ['home', 'waitlist', 'register', 'more', 'checkin']) assert.doesNotMatch(String(views[page].render(waiting, [], ctx(before))), /pre-?regist/i, page);
-});
+}));
 
-test('a registration made in preview mode stays on the device until registration opens and it is confirmed', async () => {
+test('a registration made in preview mode stays on the device until registration is open and it is confirmed', async () => {
   const { registrationPayload } = await import('../public/src/lib/backend.js');
   const state = fresh();
   state.preview = true;
   const form = String(views.register.render(state, [], ctx(before)));
-  assert.match(form, /Registration has not opened yet, so this form stays on this device/);
+  assert.match(form, /this form stays on this device and nothing is sent/);
   state.registration = { status: 'registered', preview: true, step: 0, data: { name: 'An', email: 'an@example.com', format: 'A', experience: 'some', media: 'no', conduct: true, data: true }, updatedAt: before };
   assert.equal(registrationPayload(state, 'u-1'), null, 'not sent');
   assert.match(String(views.register.render(state, [], ctx(before))), /Preview registration/);
   state.eventSettings = { registrationOpen: true, checkInOpen: false, submissionsOpen: false };
-  assert.match(String(views.register.render(state, [], ctx(before))), /data-action="confirm"/);
-  state.registration.preview = false;
-  assert.equal(registrationPayload(state, 'u-1').status, 'registered');
-  assert.match(String(views.register.render(state, [], ctx(before))), /you are registered/);
+  assert.doesNotMatch(String(views.register.render(state, [], ctx(before))), /data-action="confirm"/, 'nothing to confirm for a canceled event');
+  goingAhead(() => {
+    assert.match(String(views.register.render(state, [], ctx(before))), /data-action="confirm"/);
+    state.registration.preview = false;
+    assert.equal(registrationPayload(state, 'u-1').status, 'registered');
+    assert.match(String(views.register.render(state, [], ctx(before))), /you are registered/);
+  });
+  assert.match(String(views.register.render(state, [], ctx(before))), /you were registered/);
 });
 
-test('Home counts down to 08:30 on Saturday 12 December, Vietnam time, and the schedule opens on the current day', async () => {
-  const { FORMATS } = await import('../public/src/data/event.js');
-  const { countdown, eventWindow } = await import('../public/src/lib/time.js');
-  const { start, end } = eventWindow(FORMATS.A);
-  assert.equal(new Date(start).toISOString(), '2026-12-12T01:30:00.000Z', '08:30 ICT on Saturday');
-  assert.equal(new Date(end).toISOString(), '2026-12-13T11:45:00.000Z', '18:45 ICT on Sunday');
-  assert.equal(countdown(before, start).days, 42);
-  const home = (now) => String(views.home.render(fresh(), [], ctx(now)));
-  assert.match(home(before), /<h2>Saturday 12 and Sunday 13 December 2026<\/h2>/);
-  assert.match(home(before), /42 days to go\. Two days in Da Nang, 08:30–19:00 on Saturday and 08:30–18:45 on Sunday\./);
-  assert.match(home(before), /Opens Saturday 12 December/);
-  assert.match(home(before), /Opens Sunday 13 December/);
-  for (const now of [eventDay, sunday]) assert.match(home(now), /The event is under way\./);
-  assert.match(home(after), /The event has ended\./);
-  const schedule = (now) => String(views.schedule.render(fresh(), [], ctx(now)));
-  assert.match(schedule(before), /<h2>Day 1 · Saturday 12 December<\/h2>/);
-  assert.match(schedule(eventDay), /Day 1 · today/);
-  assert.match(schedule(sunday), /<h2>Day 2 · Sunday 13 December<\/h2>/);
-  assert.match(schedule(sunday), /Day 2 · today/);
-  assert.match(String(views.submit.render(fresh(), [], ctx(before))), /Final submission opens on Sunday 13 December and closes at 16:30\. Code freezes at 16:00\./);
+test('Home and the schedule show the plan as canceled, and mark no day or session as current', () => {
+  for (const now of [before, eventDay, sunday, after]) {
+    const home = String(views.home.render(fresh(), [], ctx(now)));
+    assert.match(home, /<h2>Saturday 12 and Sunday 13 December 2026<\/h2>/);
+    assert.match(home, /A free, two-day hackathon in Da Nang, 08:30–19:00 on Saturday and 08:30–18:45 on Sunday\. It was canceled and did not take place\./);
+    const schedule = String(views.schedule.render(fresh(), [], ctx(now)));
+    assert.match(schedule, /<h2>Day 1 · Saturday 12 December<\/h2>/);
+    assert.match(schedule, /The event was canceled\./);
+    assert.doesNotMatch(schedule, / · today|>Now<|>Next<|class="session \w+ (now|past)/);
+  }
+  goingAhead(() => {
+    const schedule = (now) => String(views.schedule.render(fresh(), [], ctx(now)));
+    assert.match(schedule(before), /<h2>Day 1 · Saturday 12 December<\/h2>/);
+    assert.match(schedule(eventDay), /Day 1 · today/);
+    assert.match(schedule(sunday), /<h2>Day 2 · Sunday 13 December<\/h2>/);
+    assert.match(schedule(sunday), /Day 2 · today/);
+  });
 });
 
 test('sample profiles are always labelled as samples where they appear', () => {
@@ -233,12 +265,13 @@ test('real builders are listed apart from the labelled samples, with their invit
 test('details saved before accounts existed are offered for connection, not sent', () => {
   const state = connected();
   state.dataHome = 'device';
-  for (const name of ['home', 'team', 'inbox', 'settings']) assert.match(String(views[name].render(state, [], live(before))), /data-action="connect-details"/, name);
+  for (const name of ['team', 'inbox', 'settings']) assert.match(String(views[name].render(state, [], live(before))), /data-action="connect-details"/, name);
+  assert.doesNotMatch(String(views.home.render(state, [], live(before))), /connect-details/, 'Home does not ask for details for a canceled event');
   assert.doesNotMatch(String(views.team.render(state, [], live(before))), /Builders on Dragon Connector/);
   assert.doesNotMatch(String(views.home.render(connected(), [], live(before))), /connect-details/);
 });
 
-test("the organizers' switches decide which steps are open once the app has heard from them", () => {
+test("for an event that goes ahead, the organizers' switches decide once the app has heard from them", () => goingAhead(() => {
   const state = fresh();
   state.eventSettings = { registrationOpen: false, checkInOpen: false, submissionsOpen: false };
   assert.equal(checkInOpen(state, eventDay), false, 'event day alone does not open check-in');
@@ -248,18 +281,19 @@ test("the organizers' switches decide which steps are open once the app has hear
   assert.equal(submissionsOpen(state, before), true);
   assert.match(String(views.register.render(state, [], live(before))), /Registration is open/);
   assert.equal(views.register.title(state, []), 'Register');
-});
+}));
 
 test('the Sponsors page shows example placements only in Preview mode, labelled as examples', () => {
   const state = fresh();
   const closed = String(views.sponsors.render(state, [], ctx(before)));
-  assert.match(closed, /To be announced/);
+  assert.match(closed, /Sponsoring is closed/);
+  assert.doesNotMatch(closed, /dragonconnector\.com\/sponsors/, 'nothing sends people to become a sponsor');
   assert.doesNotMatch(closed, /Your brand|Example placements/);
   state.preview = true;
   const preview = String(views.sponsors.render(state, [], ctx(before)));
   assert.match(preview, /<strong>Example placements\.<\/strong>/);
   assert.match(preview, /None of them is a sponsor/);
-  assert.doesNotMatch(preview, /To be announced/);
+  assert.doesNotMatch(preview, /Sponsoring is closed/);
   for (const words of [/Presented by/, /Track sponsors/, /Prize sponsors/, /In-kind partners/, /Your logo/, /Consumer mobile track/, /Best design/]) assert.match(preview, words);
   // Placeholders link nowhere, and the packages say where each one appears.
   assert.doesNotMatch(preview.slice(0, preview.indexOf('id="offers-title"')), /<a /);

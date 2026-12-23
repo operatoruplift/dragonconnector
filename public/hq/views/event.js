@@ -12,7 +12,8 @@ export default {
     if (!state.event) return html`<section class="view">${head('Event', 'Event switches')}${waiting(state)}</section>`;
     const settings = state.event.settings ?? {};
     return html`<section class="view">
-      ${head('Event', 'Event switches', `The builder app follows these within a minute. Last changed ${when(settings.updated_at) || 'never'}.`)}
+      ${head('Event', 'Event switches', `${EVENT.canceled ? '' : 'The builder app follows these within a minute. '}Last changed ${when(settings.updated_at) || 'never'}.`)}
+      ${EVENT.canceled ? html`<p class="notice"><strong>The event was canceled.</strong> The builder app keeps the waitlist, registration, check-in and submissions closed whatever these switches say, so leave them closed.</p>` : ''}
       ${state.accountsOn === false ? accountsNotice() : ''}
       <ul class="switch-list">${SWITCHES.map((item) => {
         const on = Boolean(settings[item.id]);

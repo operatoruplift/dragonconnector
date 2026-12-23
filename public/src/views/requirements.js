@@ -10,7 +10,7 @@ export default {
     const total = REQUIREMENTS.reduce((sum, group) => sum + group.items.length, 0);
     const done = state.requirementsChecked.length;
     return html`<section class="view">
-      ${head('Explore', 'Requirements', 'What to bring, the accounts to set up and what a submission needs. Final eligibility rules will be published before launch.')}
+      ${head('Explore', 'Requirements', 'What builders were to bring and set up, and what a submission needed. It still works as a checklist for any hackathon.')}
       <div class="card accent">
         <div class="card-head"><h2>Your checklist</h2>${questTag(state, 'checklist')}</div>
         <div class="meter" role="progressbar" aria-label="Checklist progress" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}"><span style="width:${Math.round((done / total) * 100)}%"></span></div>
@@ -18,9 +18,9 @@ export default {
         ${REQUIREMENTS.map((group) => html`<fieldset><legend>${group.group}</legend><div class="options">${group.items.map((item) => html`<label class="option"><input type="checkbox" data-action="check" data-id="${item.id}" ${state.requirementsChecked.includes(item.id) ? 'checked' : ''}><span>${item.label}</span></label>`)}</div></fieldset>`)}
       </div>
       <div class="card">
-        <h2>A submission needs</h2>
+        <h2>What a submission needed</h2>
         <ul>${SUBMISSION_REQUIREMENTS.map((item) => html`<li>${item}</li>`)}</ul>
-        <div class="row"><a class="btn small" href="#/submit">${icon('upload')} Draft your submission</a><a class="btn small ghost" href="#/docs/rules">Draft rules</a></div>
+        <div class="row"><a class="btn small" href="#/submit">${icon('upload')} Write up a project</a><a class="btn small ghost" href="#/docs/rules">The rules</a></div>
       </div>
       <div class="card">
         <h2>Track eligibility</h2>

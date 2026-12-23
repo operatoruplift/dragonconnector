@@ -1,18 +1,21 @@
 // Event facts, taken from the Dragon Connector website (operatoruplift/da-nang-hackathon-proposal,
-// site-src/event.json and site-src/i18n/en.json, updated 4 November 2026). The venue booking and the
-// sponsors are still to be confirmed; keep those caveats with the facts when you change them.
+// site-src/event.json and site-src/i18n/en.json). The event was canceled, so everything here describes
+// what was planned. Keep it in the past tense: nothing may read as an invitation (tests/views.test.mjs).
 
 export const EVENT = {
   name: 'Dragon Connector',
   edition: 'Da Nang / 001',
   tagline: 'Build. Ship. Connect.',
   promise: 'Where builders connect.',
-  status: 'Registration opens soon',
-  summary: 'A free, two-day hackathon for mobile apps on Solana in Da Nang, Vietnam.',
+  // While true, the event's own steps stay closed whatever the organizers' switches say (lib/gates.js),
+  // the waitlist takes no new names, and the cancellation is the newest announcement.
+  canceled: true,
+  status: 'Canceled',
+  summary: 'A free, two-day hackathon for mobile apps on Solana, planned for Da Nang, Vietnam. It was canceled.',
   dates: ['2026-12-12', '2026-12-13'],
   dateLabel: 'Saturday 12 and Sunday 13 December 2026',
   independence: 'Dragon Connector is an independent event. It is not run or endorsed by Solana Mobile.',
-  prizePolicy: 'Every prize is paid in VND or goods, never in crypto. Prizes over VND 20 million carry 10% personal income tax, which the payer withholds.',
+  prizePolicy: 'Every prize was to be paid in VND or goods, never in crypto.',
   teamMax: 4,
   timezone: 'Asia/Ho_Chi_Minh',
   timezoneLabel: 'ICT · UTC+7',
@@ -27,24 +30,24 @@ export const EVENT = {
   ],
   rulesUrl: 'https://dragonconnector.com/rules/',
   sponsorsUrl: 'https://dragonconnector.com/sponsors/',
-  contentUpdated: '4 November 2026',
+  contactUrl: 'https://dragonconnector.com/organizer/matt-sim/',
+  contentUpdated: '23 December 2026',
   organizer: 'Matt Sim, Lead Executive Producer & Organizer',
   venue: {
     name: 'Swinburne University Vietnam',
     city: 'Da Nang',
-    status: 'Planned venue. The booking is being confirmed and is announced with registration.',
     // Also available to the organizers.
-    alternative: 'S-Talent Cafe is also available, with two floors, a large event space, a big-screen projector and a rooftop.',
+    alternative: 'S-Talent Cafe was also available, with two floors, a large event space, a big-screen projector and a rooftop.',
   },
 };
 
-// Fallbacks for which steps are open. Once the app reaches the event service, the organizers'
-// switches in the event_settings table decide (see lib/gates.js). Preview mode unlocks the closed
-// steps on this device for demonstration only.
+// Why each of the event's own steps is closed. For an event that is going ahead, the organizers'
+// switches in the event_settings table decide, with these as the fallback (see lib/gates.js). Preview
+// mode unlocks the closed steps on this device for demonstration only.
 export const GATES = {
-  registration: { open: false, note: 'Registration is not open yet. Join the waitlist to hear first when it opens: your details carry over.' },
-  checkIn: { note: 'Check-in opens at the venue at 08:30 on Saturday 12 December.' },
-  submissions: { note: 'Submissions open on Sunday 13 December and close at 16:30.' },
+  registration: { open: false, note: 'The event was canceled, so registration is closed.' },
+  checkIn: { note: 'The event was canceled, so check-in is closed.' },
+  submissions: { note: 'The event was canceled, so submissions are closed.' },
 };
 
 // Live services. Without supabase, the app keeps everything on the device and says so.
@@ -79,7 +82,7 @@ export const FORMATS = {
     submissionsClose: '16:30',
     demos: '16:45',
     close: '19:00 on Saturday and 18:45 on Sunday',
-    note: 'Two days, from idea to demo, with no overnight building on site. Code freezes at 16:00 on Sunday so the judges see every project before the finalist demos at 16:45.',
+    note: 'The plan was two days, from idea to demo, with no overnight building on site. Code was to freeze at 16:00 on Sunday, so the judges could see every project before the finalist demos at 16:45.',
     days: [
       {
         date: EVENT.dates[0],
@@ -113,11 +116,11 @@ export const FORMATS = {
   },
 };
 
-// Up to three tracks run at the event. Track sponsors name them; a presenting sponsor can set its own
-// theme. The ids are fixed because the database stores them.
+// The planned tracks. Track sponsors could have named them, and a presenting sponsor could have set its
+// own theme. The ids are fixed because the database stores them.
 export const TRACKS = [
-  { id: 'mobile', title: 'Consumer mobile', description: 'Apps people open every day: social, games, collectibles, habits and payments with friends.', output: 'A working app on a phone, a public repository and a demo', eligibility: 'Open to every team. A track sponsor may rename the track and set its challenge before registration opens.' },
-  { id: 'ai', title: 'AI on mobile', description: 'Assistants and agents on the phone that take real actions for the person holding it.', output: 'A working assistant or agent, a public repository and a demo', eligibility: 'Open to every team. API credits are offered only if a sponsor provides them.' },
+  { id: 'mobile', title: 'Consumer mobile', description: 'Apps people open every day: social, games, collectibles, habits and payments with friends.', output: 'A working app on a phone, a public repository and a demo', eligibility: 'Open to every team. A track sponsor could have renamed the track and set its challenge.' },
+  { id: 'ai', title: 'AI on mobile', description: 'Assistants and agents on the phone that take real actions for the person holding it.', output: 'A working assistant or agent, a public repository and a demo', eligibility: 'Open to every team. API credits depended on a sponsor.' },
   { id: 'university', title: 'First-time builders', description: 'For students and teams at their first hackathon, judged on what they learned and shipped.', output: 'A prototype, a public repository and a short pitch', eligibility: 'For teams where most members are students or at their first hackathon.' },
 ];
 
@@ -131,23 +134,22 @@ export const JUDGING = {
     { label: 'Technical depth', points: 25 },
     { label: 'Pitch and potential', points: 25 },
   ],
-  status: 'Judges score every project with a public repository at code freeze, then pick the winners after the finalist demos. Sponsored tracks and prizes may add criteria, published before the event.',
+  status: 'Judges were to score every project with a public repository at code freeze, then pick the winners after the finalist demos.',
 };
 
 export const PRIZES = {
-  // Prizes come from the sponsor tiers: a grand prize from the Dragon sponsor, track prizes from
-  // track sponsors and named prizes from prize sponsors. Amounts are announced as sponsors commit.
+  // Prizes were to come from the sponsor tiers: a grand prize from the Dragon sponsor, track prizes from
+  // track sponsors and named prizes from prize sponsors.
   categories: [
     { id: 'grand', title: 'Grand prize', from: 'The Dragon sponsor' },
     { id: 'track', title: 'Track prizes', from: 'Each track sponsor, for up to 3 tracks' },
     { id: 'named', title: 'Named prizes', from: 'Prize sponsors, such as Best design' },
   ],
-  cashReceivedUsd: 0,
   notes: [
-    'Prize amounts are announced as sponsors commit in writing; nothing is funded yet.',
-    'Every prize is paid in VND by bank transfer, or in goods. Never in crypto or tokens.',
-    'Prizes over VND 20 million carry 10% personal income tax, which the payer withholds and declares.',
-    'Prizes are shared equally within a team unless the team says otherwise. The official rules have the details.',
+    'The event was canceled, so no prizes will be awarded.',
+    'Every prize was to be paid in VND by bank transfer, or in goods. Never in crypto or tokens.',
+    'Prizes over VND 20 million would have carried 10% personal income tax, withheld and declared by the payer.',
+    'Prizes were to be shared equally within a team unless the team said otherwise. The official rules have the details.',
   ],
 };
 
@@ -156,15 +158,16 @@ export const TARGETS = [
   { label: 'Active builders', range: '80–120' },
   { label: 'Eligible prototypes', range: '20–30' },
 ];
-export const TARGET_NOTE = 'Planning targets, not guaranteed results. Final capacity depends on the venue, available funds and accepted staffing.';
+export const TARGET_NOTE = 'Planning targets for the event, which was canceled.';
 
 // Confirmed sponsors only: organizations that have agreed in writing to be named.
 // Shape: { name, package, url, logo, blurb, track, challenge, provides }, where package is one of the
-// PACKAGES ids and decides where the sponsor appears. Empty until then; prospects are never listed here.
+// PACKAGES ids and decides where the sponsor appears. Empty: the event was canceled. Prospects are never
+// listed here.
 export const SPONSORS = [];
 
-// The four sponsor tiers from the website (dragonconnector.com/sponsors), and where each
-// appears on the Sponsors page. A tier becomes real only once a sponsor agrees in writing.
+// The four sponsor tiers that were on offer (dragonconnector.com/sponsors), and where each was to
+// appear on the Sponsors page.
 export const PACKAGES = [
   { id: 'dragon', name: 'Dragon', contribution: '$3,000 · 1 slot', placement: 'The top banner: “Presented by”, with a logo, a description and a link.', funds: ['The event itself: meals, venue, connectivity and the grand prize'] },
   { id: 'track', name: 'Track', contribution: '$1,500 · up to 3', placement: 'A featured card with a logo, the track it names, a description and a link.', funds: ['One track’s prizes and judging'] },
@@ -172,8 +175,8 @@ export const PACKAGES = [
   { id: 'inkind', name: 'In-kind', contribution: 'Goods or services', placement: 'A logo in the partners row, with what it provides.', funds: ['Venue, food and drink, apparel, devices, connectivity or media'] },
 ];
 
-// Placeholder brands that Preview mode shows on the Sponsors page, so organizers can show prospective
-// sponsors where each tier appears. They are labelled as examples and never mixed with real sponsors.
+// Placeholder brands that Preview mode shows on the Sponsors page, to show where each tier was to
+// appear. They are labelled as examples and never mixed with real sponsors.
 export const EXAMPLE_SPONSORS = [
   { name: 'Your brand', package: 'dragon', blurb: 'A line about your company and why it backs Da Nang’s builders, with a link to your page.' },
   { name: 'Your brand', package: 'track', track: 'Consumer mobile track', blurb: 'Names the track and sets its challenge.' },
@@ -186,13 +189,14 @@ export const EXAMPLE_SPONSORS = [
 ];
 
 export const FAQS = [
-  { q: 'How much does it cost?', a: 'Nothing. Dragon Connector is free to attend, and meals are included: breakfast and lunch on both days, and dinner on Saturday.' },
-  { q: 'When and where is it?', a: `On ${EVENT.dateLabel} in Da Nang: ${FORMATS.A.hours}. The planned venue is Swinburne University Vietnam. ${EVENT.venue.alternative} The venue is confirmed when registration opens.` },
-  { q: 'Can people register now?', a: 'Not yet. Join the waitlist in this app: waitlist members hear first when registration opens here, and their details carry over to the registration form.' },
-  { q: 'How big can a team be?', a: 'Up to 4 people. You can also come alone and find teammates here or at team formation on Saturday morning.' },
-  { q: 'Does our code have to be public?', a: `Yes. Code freezes at ${FORMATS.A.codeFreeze} on Sunday, and you submit a public GitHub repository in the app by ${FORMATS.A.submissionsClose}. Judges only score projects they can open, and you keep ownership of your code.` },
-  { q: 'How are prizes paid?', a: 'In VND by bank transfer, or in goods. Never in crypto. Prizes over VND 20 million carry 10% personal income tax, which the payer withholds.' },
-  { q: 'Who can take part?', a: 'Anyone who wants to build, including students and first-timers. Participants under 18 need a parent or guardian’s signed consent.' },
-  { q: 'Is this a Solana Mobile event?', a: 'No. Dragon Connector is independent and is not run or endorsed by Solana Mobile.' },
-  { q: 'Is it overnight?', a: `No. Both days are daytime only: the venue closes at ${FORMATS.A.close}, and there is no overnight building on site. Accommodation and travel are not included. Working off site in the evening is optional.` },
+  { q: 'Is the event still on?', a: `No. ${EVENT.name} · ${EVENT.edition}, planned for ${EVENT.dateLabel} in Da Nang, was canceled and did not take place. No new date has been announced. The app stays open to explore.` },
+  { q: 'Can people still sign up?', a: 'No. The event was canceled, so registration and the waitlist are closed. If you joined the waitlist, you can delete your entry on the Waitlist screen.' },
+  { q: 'What happens to my details?', a: 'They are kept on this device and in your Dragon Connector account. Delete my data in Settings removes both.' },
+  { q: 'What was the plan?', a: `A free, two-day hackathon for mobile apps on Solana: ${FORMATS.A.hours}, with breakfast and lunch on both days and dinner on Saturday. The planned venue was Swinburne University Vietnam in Da Nang. ${EVENT.venue.alternative}` },
+  { q: 'How big could a team be?', a: 'Up to 4 people. You can still find teammates and make a team in this app.' },
+  { q: 'Who could take part?', a: 'Anyone who wanted to build, including students and first-timers. Participants under 18 needed a parent or guardian’s signed consent.' },
+  { q: 'Did code have to be public?', a: `Yes. Code was to freeze at ${FORMATS.A.codeFreeze} on Sunday, with a public GitHub repository submitted in the app by ${FORMATS.A.submissionsClose}. Builders kept ownership of their code.` },
+  { q: 'How were prizes to be paid?', a: 'In VND by bank transfer, or in goods. Never in crypto. The event was canceled, so no prizes will be awarded.' },
+  { q: 'Was it overnight?', a: `No. Both days were planned as daytime only: the venue was to close at ${FORMATS.A.close}, with no overnight building on site.` },
+  { q: 'Was this a Solana Mobile event?', a: 'No. Dragon Connector is independent and is not run or endorsed by Solana Mobile.' },
 ];
