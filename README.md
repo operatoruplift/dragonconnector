@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/readme/banner.png" alt="Dragon Connector, the participant app for Da Nang / 001, an installable PWA. Every step is a quest. The installable companion for a free, two-day hackathon for mobile apps on Solana in Da Nang on Saturday 12 and Sunday 13 December 2026. It works offline and syncs when it can. 21 quests worth 1,400 XP, a QR check-in pass, live messages and teams, works offline, at dragonconnector.com/app. Status: waitlist open. Beside the copy, three phones running the app: sample teammate profiles, the home screen at level 3 with the date card, and the Dragon Guide answering when the event is." width="100%">
+<img src="docs/readme/banner.png" alt="Dragon Connector, the participant app for Da Nang / 001, an installable PWA. Every step is a quest. The companion app for a two-day hackathon for mobile apps on Solana in Da Nang. The event was canceled. The app stays open to look around, online or off. 21 quests worth 1,400 XP, a QR check-in pass, live messages and teams, works offline, at dragonconnector.com/app. Status: event canceled. Beside the copy, three phones running the app: labelled sample profiles of teammates, the quest log at level 3 under the notice that the event has been canceled, and the Dragon Guide." width="100%">
 
 <br><br>
 
@@ -11,7 +11,7 @@
 <br><br>
 
 <a href="https://dragonconnector.com/app/"><img src="https://img.shields.io/website?url=https%3A%2F%2Fdragonconnector.com%2Fapp%2F&label=app&up_message=live&down_message=down&up_color=34d399&labelColor=0B0B0B&style=flat-square" alt="App status"></a>
-<img src="https://img.shields.io/badge/event-Saturday_12_and_Sunday_13_December_2026-D4AF37?style=flat-square&labelColor=0B0B0B" alt="Event: Saturday 12 and Sunday 13 December 2026">
+<img src="https://img.shields.io/badge/event-canceled-D4AF37?style=flat-square&labelColor=0B0B0B" alt="Event: canceled">
 <img src="https://img.shields.io/badge/PWA-installable%2C_works_offline-EBC76E?style=flat-square&labelColor=0B0B0B" alt="PWA: installable, works offline">
 <img src="https://img.shields.io/badge/backend-Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white&labelColor=0B0B0B" alt="Backend: Supabase">
 <img src="https://img.shields.io/badge/build-none%2C_no_npm_dependencies-9A7624?style=flat-square&labelColor=0B0B0B" alt="No build step and no npm dependencies">
@@ -37,11 +37,11 @@
 
 <br>
 
-<img src="docs/readme/screens.png" alt="Four phone screens of the app with a fictional builder, An Nguyen. 01, level up: the home screen at level 3, Builder, with 415 XP, 7 of 21 quests and 3 of 10 badges, and the date card: Saturday 12 and Sunday 13 December 2026, free, meals included, two days in Da Nang, 08:30 to 19:00 on Saturday and 08:30 to 18:45 on Sunday. 02, find your crew: sample profiles of mobile developers with match scores of 78 and 72 and the reasons, each labelled as a sample profile. 03, ask the Guide: the Dragon Guide answers that Dragon Connector is on Saturday 12 and Sunday 13 December 2026, 08:30 to 19:00 on Saturday and 08:30 to 18:45 on Sunday, with a link to the schedule. 04, carry your pass: a QR check-in pass with the code DC-7KQ4-M2XP, marked as a preview until check-in opens on Saturday 12 December, and self check-in with a venue code." width="100%">
+<img src="docs/readme/screens.png" alt="Four phone screens of the app with a fictional builder, An Nguyen. 01, level up: the quest log at level 3, Builder, with 415 of 1,400 XP and the seven levels from Hatchling to Dragon, under the notice that Dragon Connector · Da Nang / 001 has been canceled. 02, find your crew: sample profiles of mobile developers with match scores of 98 and 92 and the reasons, each labelled as a sample profile. 03, ask the Guide: the Dragon Guide answers how XP works, with a link to the quests and five suggested questions. 04, carry your pass: a QR check-in pass with the code DC-7KQ4-M2XP, under the same notice." width="100%">
 
-<p align="center"><sub>Captured from a local build on 4 November 2026 with a fictional builder, connected to the in-memory Supabase from <code>tests/fake-supabase.mjs</code>. Nothing was sent to the live project.</sub></p>
+<p align="center"><sub>Captured from a local build on 23 December 2026 with a fictional builder. Nothing was sent to the live project.</sub></p>
 
-**This is the participant app for Dragon Connector · Da Nang / 001, a free two-day hackathon for mobile apps on Solana in Da Nang, Vietnam, on Saturday 12 and Sunday 13 December 2026: an installable, gamified web app that works offline.** Every step of the journey is a quest that earns XP, from the waitlist to registration, onboarding, check-in, finding teammates, messaging and submitting a project. Live services run on Supabase: the waitlist, accounts, builder profiles, messages, teams, submissions and check-in. The waitlist is open and registration opens soon. Teams have up to 4 people, meals are included, projects are judged from public GitHub repositories, and every prize is paid in VND or goods, never in crypto. Dragon Connector is an independent event; it is not run or endorsed by Solana Mobile. The app says so wherever it matters, and every form says where its data goes.
+**This is the participant app for Dragon Connector · Da Nang / 001, an installable, gamified web app that works offline. The event was canceled: the free two-day hackathon for mobile apps on Solana, planned for 12 and 13 December 2026 in Da Nang, Vietnam, will not go ahead.** The app stays open to look around, with a notice at the top of every screen. Every step of the journey is a quest that earns XP, from the waitlist to registration, onboarding, check-in, finding teammates, messaging and submitting a project. Live services run on Supabase: the waitlist, accounts, builder profiles, messages, teams, submissions and check-in. The plan was for teams of up to 4 people with meals included, projects judged from public GitHub repositories, and every prize paid in VND or goods, never in crypto. Dragon Connector was an independent event; it was not run or endorsed by Solana Mobile. The app says so wherever it matters, and every form says where its data goes.
 
 Its facts match the event site at [dragonconnector.com](https://dragonconnector.com) (source: `operatoruplift/da-nang-hackathon-proposal`, a private repository) as of 4 November 2026, and it wears the event's identity, Dragon Connector Brand System v1.0, with the edition line **DA NANG / 001** and the tagline **BUILD. SHIP. CONNECT.** Built by Matt ([RVAClassic](https://x.com/rvaclassic), [Operator Uplift](https://operatoruplift.com)), the event's organizer, on 30 October 2026, and connected to Supabase on 31 October.
 
@@ -176,13 +176,13 @@ The tests enforce these rules: no prospect names, no "apply now", no screen clai
     <td><a href="#hq-run-the-event">HQ</a></td>
   </tr>
   <tr valign="top">
-    <td align="center"><img src="https://img.shields.io/badge/DATE_SET-D4AF37?style=for-the-badge" alt="Date set"></td>
-    <td>The event itself. Dragon Connector · Da Nang / 001 is on Saturday 12 and Sunday 13 December 2026, in the daytime only: 08:30 to 19:00 on Saturday and 08:30 to 18:45 on Sunday, with 13 hours 15 minutes of building. Code freezes at 16:00 on Sunday, submissions close at 16:30 and the finalist demos start at 16:45. The planned venue is Swinburne University Vietnam, with the booking being confirmed. Sponsor tiers and prizes are on the event site.</td>
+    <td align="center"><img src="https://img.shields.io/badge/CANCELED-D4AF37?style=for-the-badge" alt="Canceled"></td>
+    <td>The event itself. Dragon Connector · Da Nang / 001 was planned for Saturday 12 and Sunday 13 December 2026 and will not go ahead. The schedule, venue, sponsor tiers and prizes in the app describe that plan.</td>
     <td><a href="https://dragonconnector.com">The event site</a></td>
   </tr>
   <tr valign="top">
     <td align="center"><img src="https://img.shields.io/badge/CLOSED-9A7624?style=for-the-badge" alt="Closed"></td>
-    <td>Registration, check-in and submission. Registration opens soon. Check-in opens on Saturday 12 December, and submissions on Sunday 13 December. The organizers open each one with a switch in HQ. Until then, Preview mode unlocks all three on one device behind a Preview badge, and nothing done in Preview reaches the organizers.</td>
+    <td>Registration, check-in and submission. The event was canceled, so none of them will open. Preview mode still unlocks all three on one device behind a Preview badge, and nothing done in Preview reaches the organizers.</td>
     <td><a href="#honest-by-design">Honest by design</a></td>
   </tr>
 </table>
